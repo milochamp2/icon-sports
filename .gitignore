@@ -1,11 +1,10 @@
+node_modules/
+dist/
+.vercel/
 .DS_Store
-Thumbs.db
+*.log
 .env
 .env.*
 !.env.example
-node_modules/
-*.log
-__pycache__/
-.openai/
-.vercel/
-dist/
+coverage/
+*.tsbuildinfo

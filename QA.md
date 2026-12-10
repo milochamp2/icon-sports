@@ -1,43 +1,65 @@
-# Storefront validation
+# React + TypeScript storefront validation
 
-## Source checks
+Validated 10 December 2026. This record describes the redesigned React application, replacing the earlier plain-JavaScript preview.
 
-- JavaScript syntax validation for application and catalogue.
-- All product IDs unique; 73 products with valid positive prices and populated option lists.
-- Every catalogue product, category and club image exists locally.
-- Corrected four sport-directory image paths.
-- Confirmed option-price mapping for Patrick Speed Hurdles.
-- Escaped dynamic text before insertion into HTML.
+## Build and data checks
 
-## Browser checks
+- Strict TypeScript checking passed across the complete application.
+- Six Vitest tests passed: preserved catalogue counts, actual option pricing, eligible name-printing charges, cents-safe arithmetic, zero-cost options and root/subdirectory asset paths.
+- Migration preserves 73 products, seven club records, 24 sports and all original product options and source metadata.
+- Source images and fonts are served from the local `public/assets/` directory.
+- Production build uses `tsc --noEmit && vite build`; the deployment output is `dist/`.
 
-Inspected the actual rendered site with the cloud browser at desktop size and inside a 390 x 844 phone viewport.
+## Browser observations
 
-- Homepage, category grid, club features and featured equipment rendered with original images and local fonts.
-- Phone navigation: opened menu, expanded AFL, entered Footballs.
-- Phone product panel: image, readable option fields, quantity and Add to bag; document width and scroll width were both 390px, with no horizontal page overflow.
-- Selected a red, size-5 SSA leather football and added it to the cart: $66.
-- Selected Kids 12 for an East Ringwood junior singlet, added BAYLISS personalisation and quantity two: $77.
-- Opened and closed the club sizing guide; size, name and quantity persisted.
-- Searched for hurdles, selected 20 inch and quantity two: $33, giving a combined $176 subtotal.
-- Checkout delivery selection changed total to $196, including $17.82 GST.
-- Increased hurdles to quantity three from the checkout cart drawer: the checkout summary updated to $212.50 including delivery and $19.32 GST, retaining entered customer details, delivery choice and payment selection.
-- Completed demo checkout with sample information; confirmation reported six items and $212.50, explicitly stated no real payment/order/email, and cleared the demo cart.
-- Prepared an equipment quote with sample details. The resulting mailto targeted Andy and contained the expected enquiry. No email was sent.
+Reviewed the actual application in Chromium at desktop width and in a 390 × 844 iframe representing a phone screen (375px content width with the browser scrollbar).
 
-## Fixes during validation
+- Homepage: new stock training photograph, athletic typography, cyan scrolling ribbon, services, category cards, product cards and club features rendered. The Explore your game control smoothly scrolled to the sports section.
+- Phone homepage and football collection: document width equalled scroll width at 375px, with no horizontal page overflow. Main navigation switches to a full-height menu.
+- Phone navigation: expanded Sports equipment → AFL, then opened Footballs. Category tiles, sort control, search and two-column product layout rendered.
+- Desktop mega menu: changing to Netball exposes shared Training bibs through `#equipment/all/bibs`, and the route contains products.
+- Search: the Training bibs suggestion returned SSA mesh bibs and the netball bib set. Selecting a result opened the product panel.
+- Product options: selected Blue / Medium SSA mesh bibs and added one to the bag. The saved line displayed the chosen options and $7.70.
+- Bag: increased quantity to two; subtotal became $15.40 and included GST $1.40.
+- Demo checkout: entered sample data, used free collection and completed the demonstration. Confirmation displayed two items and $15.40, explicitly said that no real payment/order/email occurred, and cleared the bag.
+- East Ringwood: branded navy/blue/red club page, official crest, garment imagery and 30-product collection rendered; desktop document width equalled scroll width.
+- Quote: prepared a sample equipment enquiry. Review displayed Andy’s recipient address, expected subject and full draft body. No email was opened or sent.
 
-- Made the white ICON source logo visible on the white header using CSS brand tint.
-- Fixed checkout summaries becoming stale after cart edits, preserving the checkout form.
-- Clarified mixed pickup destinations.
-- Increased phone input font sizes, compacted category switching, and adjusted phone heading wrapping.
-- Preserved product option state when viewing a size guide.
-- Prevented the cart drawer repeating its opening animation after quantity edits.
+## Interaction and accessibility implementation
 
-## Intended limitations
+- Smooth navigation and return-to-top; passive scroll handling and requestAnimationFrame-based hero parallax/progress.
+- Scroll-reveal transitions and two looping text ribbons; explicit pause/play controls affect both ribbons. Hovering or retaining focus on Play does not prevent resuming.
+- `prefers-reduced-motion` disables decorative movement and changes scripted scrolling to instant. This behavior was checked in the implementation; an OS-level preference toggle was not simulated.
+- Dialogs use labelled titles, Escape dismissal, focus trapping, focus restoration and inert background content. The focusable selector includes accordion summary controls.
+- Forms use associated labels, required-field validation and readable option controls.
 
-This is a frontend storefront preview. Payment choices are demonstrative. Prices, stock, order windows and delivery are not production configuration. Five club cards open their current external shops, and lower-priority sport categories offer a quote path. No customer authentication, order administration or live payment backend is included.
+## Integration fixes
 
-## Homepage photo update — 10 December 2026
+- Corrected shared-category mega-menu routes to avoid empty sport-specific results.
+- Search includes display category/sport names and club names, matching individual words rather than only exact phrases.
+- Included accordion summary controls in dialog keyboard navigation.
 
-Replaced the homepage photo with a local Pexels stock image of a football team training. Verified the image, headline contrast and responsive crop visually at desktop width and in a 390px phone preview. Phone content width and scroll width both measured 375px; no horizontal overflow. Temporary preview harness removed before publishing.
+## Scope and limits
+
+This is a front-end storefront preview. It does not connect to a payment gateway, create real orders or send transactional emails. Cart data persists locally; demo checkout contact details are not persisted or transmitted. Quotes prepare mailto drafts for the visitor to review and send.
+
+Two club collections are implemented in the preview. Five other clubs open their current external shops. Some sports offer an enquiry path instead of a populated demonstration catalogue. Prices, stock, order windows and fulfilment require merchant verification before trading.
+
+Testing covers the flows above, not an exhaustive cross-browser, device or automated accessibility certification.
+
+## Scrolling brand feature update — 10 December 2026
+
+- Replaced the narrow basic ticker with an oversized brand feature: a separate navy header rail, large alternating solid/outlined type, ICON badges, sports-stripe separators and a fine ruled background. The lower dark ribbon uses the same design system.
+- Desktop check at the available browser viewport: main lettering measured 114.49px, full feature height 238.34px and control height 44px.
+- Phone check at 375px content width: lettering measured 60px, feature height 175.59px, and document scroll width remained 375px.
+- Both duplicate text groups measured exactly the same width at desktop and phone sizes, with no gap between groups, preserving the continuous loop boundary.
+- Clicked Pause: both ribbon animation states became paused. Clicked Play while the control retained focus: both returned to running.
+- Reviewed reduced-motion source rules: no moving track, one wrapped visual copy, no duplicate, and the slogans exposed once to assistive technology.
+- Strict TypeScript check passed after the component update.
+
+## Compact banner adjustment — 10 December 2026
+
+- Reduced lettering, badges, stripe marks, spacing and header height while preserving the outlined/solid brand design and continuous animation.
+- Latest desktop check: lettering 61.34px and complete ribbon height 147px (previously 114.49px and 238.34px).
+- Latest phone check: lettering 34px and complete ribbon height 108.03px (previously 60px and 175.59px). Document width and scroll width both remained 375px.
+- Pause/play target remains 44px high. Its focus outline is inset to remain visible inside the slimmer header.

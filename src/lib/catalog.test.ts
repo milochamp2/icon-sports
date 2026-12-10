@@ -1,0 +1,74 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clubs, products, sports } from '../data/catalog';
+import { asset, getProduct, money, productPrice } from './catalog';
+import type { Product } from '../types';
+
+function requiredProduct(id: string): Product {
+  const product = getProduct(id);
+  if (!product) throw new Error(`Missing catalogue product: ${id}`);
+  return product;
+}
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe('catalogue migration', () => {
+  it('retains all equipment, club products, clubs and sports without duplicate IDs', () => {
+    expect(products).toHaveLength(73);
+    expect(products.filter((product) => product.club === null)).toHaveLength(32);
+    expect(products.filter((product) => product.club === 'east-ringwood')).toHaveLength(30);
+    expect(products.filter((product) => product.club === 'altona-roosters')).toHaveLength(11);
+    expect(new Set(products.map((product) => product.id)).size).toBe(73);
+    expect(clubs).toHaveLength(7);
+    expect(sports).toHaveLength(24);
+  });
+});
+
+describe('inclusive unit prices', () => {
+  it('charges the actual selected hurdle size instead of always using the lowest price', () => {
+    const hurdle = requiredProduct('equipment-2036');
+    expect(productPrice(hurdle, { Size: '6 inch' })).toBe(11);
+    expect(productPrice(hurdle, { Size: '9 inch' })).toBe(13.2);
+    expect(productPrice(hurdle, { Size: '12 inch' })).toBe(14.3);
+    expect(productPrice(hurdle, { Size: '20 inch' })).toBe(16.5);
+  });
+
+  it('uses each club’s printing fee and does not charge for blank or ineligible names', () => {
+    const singlet = requiredProduct('east-58076');
+    const hoodie = requiredProduct('altona-9460');
+    const football = requiredProduct('equipment-2022');
+    expect(productPrice(singlet, { Size: 'Kids 12' }, 'BAYLISS')).toBe(38.5);
+    expect(productPrice(hoodie, {}, 'BAYLISS')).toBe(80);
+    expect(productPrice(singlet, {}, '   ')).toBe(33);
+    expect(productPrice(football, {}, 'BAYLISS')).toBe(66);
+  });
+
+  it('adds monetary components as cents and respects a zero printing fee', () => {
+    const sample: Product = {
+      ...requiredProduct('east-58076'),
+      price: 0.1,
+      personalisationPrice: 0.2,
+    };
+    expect(productPrice(sample, {}, 'NAME')).toBe(0.3);
+    expect(productPrice({ ...sample, personalisationPrice: 0 }, {}, 'NAME')).toBe(0.1);
+    expect(money(productPrice(sample, {}, 'NAME'))).toBe('$0.30');
+  });
+});
+
+describe('portable asset URLs', () => {
+  it('supports root hosting and a repository subdirectory without duplicate prefixes', () => {
+    vi.stubEnv('BASE_URL', '/');
+    expect(asset('assets/icon-logo.png')).toBe('/assets/icon-logo.png');
+    vi.stubEnv('BASE_URL', '/icon-shop/');
+    expect(asset('assets/icon-logo.png')).toBe('/icon-shop/assets/icon-logo.png');
+    expect(asset('/assets/icon-logo.png')).toBe('/icon-shop/assets/icon-logo.png');
+    expect(asset('./assets/icon-logo.png')).toBe('/icon-shop/assets/icon-logo.png');
+    expect(asset('/icon-shop/assets/icon-logo.png')).toBe('/icon-shop/assets/icon-logo.png');
+  });
+
+  it('leaves external image URLs intact', () => {
+    vi.stubEnv('BASE_URL', '/icon-shop/');
+    const source = 'https://example.com/product.png';
+    expect(asset(source)).toBe(source);
+    expect(asset('//example.com/product.png')).toBe('//example.com/product.png');
+  });
+});

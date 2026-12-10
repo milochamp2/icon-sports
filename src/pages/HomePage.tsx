@@ -1,0 +1,86 @@
+import { Asterisk, ChevronDown, Plus, Palette, Truck, Headphones, ShieldCheck, Shirt, Trophy, School, Sparkles, Layers3 } from 'lucide-react';
+import type { Product } from '../types';
+import { clubs, products, sports } from '../data/catalog';
+import { asset } from '../lib/catalog';
+import { ProductCard } from '../components/ProductCard';
+import { Marquee, Reveal, useReducedMotion } from '../components/Motion';
+
+interface HomePageProps {
+  onSelect: (product: Product) => void;
+  motionPaused: boolean;
+  onMotionToggle: () => void;
+}
+
+export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePageProps) {
+  const reducedMotion = useReducedMotion();
+  const featuredNames = ['SSA Leather Football', 'SSA Sports Mesh Bibs', 'AFL Coaches Board', 'Traffic Cone & Pole Set'];
+  const featured = featuredNames.map(name => products.find(product => !product.club && product.name.includes(name))).filter((product): product is Product => !!product);
+  const collection = clubs.filter(club => !club.previewUnavailable);
+  const goToSports = () => document.getElementById('shop-by-sport')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
+  return <>
+    <section className="home-hero" aria-labelledby="hero-title">
+      <div className="hero-image-wrap"><img className="hero-image" src={asset('assets/hero-team-training.jpg')} alt="Football players in blue teamwear training together on an outdoor pitch" fetchPriority="high" /></div>
+      <div className="hero-gridlines" aria-hidden="true" />
+      <div className="container hero-content">
+        <div className="hero-eyebrow"><span /> EQUIPPED FOR EVERY MOMENT</div>
+        <h1 id="hero-title"><span>Your team.</span><span>Your colours.</span><span className="hero-accent">Your edge<span className="period">.</span></span></h1>
+        <p>For the training nights. The big games.<br />The teams that feel like family.<br /><strong>We’re in your corner.</strong></p>
+        <div className="hero-buttons"><a href="#equipment" className="btn btn-primary">Shop sports equipment</a><a href="#clubs" className="btn btn-glass">Find your club shop</a></div>
+        <div className="hero-footer"><button className="hero-scroll" onClick={goToSports}><span className="scroll-circle"><ChevronDown size={18} /></span>EXPLORE YOUR GAME</button><span className="hero-location">MELBOURNE, AUSTRALIA<span>LOCAL KNOWLEDGE. EVERY LEVEL.</span></span></div>
+      </div>
+      <div className="hero-side-note" aria-hidden="true">PREPARE. PERFORM. REPEAT.</div>
+      <a href="#teamwear" className="hero-story"><span className="hero-story-icon"><Shirt size={26} strokeWidth={1.5} /></span><span>More than a uniform.<strong>A sense of belonging.</strong></span><Plus size={20} /></a>
+    </section>
+
+    <Marquee words={['Made for your game', 'Worn with pride', 'Back your team', 'Make your mark']} paused={motionPaused} onToggle={onMotionToggle} />
+
+    <div className="service-strip"><div className="container service-grid">{[
+      { icon: ShieldCheck, title: 'Gear for every level', text: 'From first training to finals' },
+      { icon: Palette, title: 'Your colours. Your club.', text: 'Custom teamwear & branding' },
+      { icon: Truck, title: 'Delivered or collected', text: 'Local pickup in Mitcham' },
+      { icon: Headphones, title: 'A team behind your team', text: 'Real people. Real support.' },
+    ].map(item => <div className="service-item" key={item.title}><item.icon size={26} strokeWidth={1.5} /><div><strong>{item.title}</strong><span>{item.text}</span></div></div>)}</div></div>
+
+    <section className="section sport-section" id="shop-by-sport"><div className="container">
+      <Reveal><div className="section-heading"><div><span className="eyebrow">FIND YOUR GAME</span><h2 className="section-title">Big on every sport.</h2></div><a href="#equipment" className="text-link">Explore all sports<Plus size={18} /></a></div></Reveal>
+      <div className="home-sport-grid">{sports.slice(0, 6).map((sport, index) => <Reveal key={sport.id} delay={index * 55}><a className={`home-sport-card sport-${sport.id}`} href={`#equipment/${sport.id}`}><div className="sport-image"><img src={asset(sport.image)} alt={`${sport.name} equipment`} loading="lazy" /><span className="sport-plus"><Plus size={20} /></span></div><div className="sport-card-label"><h3>{sport.name}</h3><span>Find your essentials</span></div></a></Reveal>)}</div>
+    </div></section>
+
+    <section className="section featured-section"><div className="container">
+      <Reveal><div className="section-heading"><div><span className="eyebrow">THE TEAM SHEET</span><h2 className="section-title">Everyday essentials.<br /><span className="muted-heading">Game-day favourites.</span></h2></div><div className="heading-aside"><p>The gear that keeps your club moving.<br />Ready for the next session.</p><a href="#equipment/all" className="text-link">Shop all equipment<Plus size={18} /></a></div></div></Reveal>
+      <div className="product-grid home-products">{featured.map((product, index) => <Reveal key={product.id} delay={index * 70}><ProductCard product={product} onSelect={onSelect} /></Reveal>)}</div>
+    </div></section>
+
+    <section className="home-clubs"><div className="container">
+      <Reveal><div className="section-heading"><div><span className="eyebrow">WEAR IT WITH PRIDE</span><h2 className="section-title">Your club.<br /><span className="outline-heading">Your own shop.</span></h2></div><div className="heading-aside"><p>Your club colours. Your official gear.<br />A home for the whole team.</p><a href="#clubs" className="btn btn-outline-light">Find your club</a></div></div></Reveal>
+      <div className="club-story-grid">{collection.map((club, index) => {
+        const isEast = club.id === 'east-ringwood';
+        const garment = products.find(product => product.club === club.id && (isEast ? product.name === 'Junior Warm Up Top' : product.name.toLowerCase().includes('colour block')) ) ?? products.find(product => product.club === club.id);
+        return <Reveal key={club.id} delay={index * 100}><a href={`#club/${club.id}`} className={`club-story ${isEast ? 'club-story-east' : 'club-story-altona'}`}>
+          <div className="club-story-top"><img className="club-story-crest" src={asset(club.logo)} alt={`${club.shortName} crest`} /><span className="club-story-label">OFFICIAL CLUB COLLECTION</span></div>
+          <div className="club-story-garment">{garment && <img src={asset(garment.image)} alt={`${club.shortName} teamwear`} loading="lazy" />}</div>
+          <span className="club-watermark" aria-hidden="true">{isEast ? 'ROOS' : 'ROOSTERS'}</span>
+          <div className="club-story-bottom"><div><span className="eyebrow">{club.sport}</span><h3>{club.shortName}</h3></div><span className="club-shop-link">Shop your club<Plus size={18} /></span></div>
+        </a></Reveal>;
+      })}</div>
+      <p className="club-section-note"><Shirt size={15} /> Choose your fit. Add your name. Represent your team.</p>
+    </div></section>
+
+    <section className="section custom-section"><div className="container custom-grid">
+      <Reveal className="custom-visual"><div className="custom-image-main"><img src={asset('assets/custom-design.jpg')} alt="Custom club teamwear being designed" loading="lazy" /></div><div className="custom-image-inset"><img src={asset('assets/teamwear-custom-football-jersey.jpg')} alt="Custom football team jersey" loading="lazy" /></div><div className="custom-stamp"><Asterisk size={32} strokeWidth={1.4} /><span>YOUR IDENTITY.<br />IN EVERY DETAIL.</span></div></Reveal>
+      <Reveal className="custom-copy" delay={120}><span className="eyebrow">CUSTOM TEAMWEAR & BRANDED GEAR</span><h2 className="section-title">One team.<br />One unmistakable<br /><span className="blue-word">look.</span></h2><p>Great teams have something in common. A kit that brings them together. Create yours with custom colours, thoughtful details and a little local know-how.</p><ul className="custom-details"><li><Palette size={20} />Your colours. Your crest. Your identity.</li><li><Layers3 size={20} />Playing kits, training gear & supporter wear.</li><li><Sparkles size={20} />A dedicated shop for your whole club.</li></ul><a href="#teamwear" className="btn btn-dark">Create your teamwear</a></Reveal>
+    </div></section>
+
+    <section className="section audience-section"><div className="container"><Reveal><div className="section-heading"><div><span className="eyebrow">A PARTNER IN YOUR CORNER</span><h2 className="section-title">Built around your team.</h2></div></div></Reveal><div className="audience-grid">{[
+      { icon: School, title: 'Schools & academies', copy: 'The uniforms, PE essentials and equipment to keep every student in the game.', href: '#quote?type=school', label: 'Equip your school' },
+      { icon: ShieldCheck, title: 'Clubs & communities', copy: 'From the first team to the youngest supporters. One club, together.', href: '#clubs', label: 'Find your club shop' },
+      { icon: Trophy, title: 'Coaches & teams', copy: 'Better sessions start with the right tools. Make every training night count.', href: '#equipment/all/training-aids', label: 'Build your training kit' },
+    ].map((item, index) => <Reveal key={item.title} delay={index * 70}><a className="audience-card" href={item.href}><item.icon size={31} strokeWidth={1.3} /><h3>{item.title}</h3><p>{item.copy}</p><span>{item.label}<Plus size={18} /></span></a></Reveal>)}</div></div></section>
+
+    <div className="partners-section"><div className="container"><span className="eyebrow">A FEW OF THE NAMES IN OUR EQUIPMENT RANGE</span><div className="partner-names"><span>SHERRIN</span><span>KOOKABURRA</span><span>GILBERT</span><span className="partner-burley">Burley</span><span>SUMMIT</span></div></div></div>
+    <Marquee dark words={['Your next great season', 'Starts here']} paused={motionPaused} onToggle={onMotionToggle} />
+    <section className="contact-cta"><div className="container contact-cta-inner"><div><span className="eyebrow">LET’S GET YOUR TEAM READY</span><h2>Big ideas?<br />We’re all in.</h2></div><div><p>One club kit or a full equipment order.<br />Talk to a local team that knows sport.</p><div className="button-row"><a href="#quote" className="btn btn-primary">Get a team quote</a><a href="#contact" className="btn btn-outline-light">Meet our team</a></div></div></div></section>
+  </>;
+}
+
+export default HomePage;

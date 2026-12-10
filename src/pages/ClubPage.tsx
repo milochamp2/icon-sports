@@ -1,0 +1,67 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { CalendarDays, ChevronDown, ExternalLink, Info, Mail, Ruler, Search, SlidersHorizontal, Store, Truck, X } from 'lucide-react';
+import { products } from '../data/catalog';
+import { asset, getClub, money } from '../lib/catalog';
+import type { Product } from '../types';
+import { ProductCard } from '../components/ProductCard';
+import '../styles/catalog.css';
+
+export interface ClubPageProps { clubId: string; onSelect: (product: Product) => void }
+type CollectionFilter = 'all' | 'training' | 'playing' | 'off-field' | 'juniors';
+type SortOrder = 'featured' | 'price-low' | 'price-high' | 'name';
+
+function matchesCollection(product: Product, filter: CollectionFilter, clubId: string) {
+  if (filter === 'training') return /training|warm.?up|singlet|running/i.test(product.name);
+  if (filter === 'playing') return /playing|jersey|one day|two day|rugby socks|reversible vest|baggy|floppy/i.test(product.name);
+  if (filter === 'off-field') return /hood|crew|jacket|puffer|polo|cap|bag|backpack|tee|beanie|softshell|pants/i.test(product.name);
+  if (filter === 'juniors') return /junior/i.test(product.name) || (clubId === 'altona-roosters' && product.options.some((option) => option.values.some((value) => /kids/i.test(value))));
+  return true;
+}
+
+export function ClubPage({ clubId, onSelect }: ClubPageProps) {
+  const club = getClub(clubId);
+  const [filter, setFilter] = useState<CollectionFilter>('all');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<SortOrder>('featured');
+  const guideRef = useRef<HTMLDetailsElement>(null);
+  const clubProducts = useMemo(() => products.filter((product) => product.club === clubId), [clubId]);
+  useEffect(() => { setFilter('all'); setQuery(''); setSort('featured'); }, [clubId]);
+  const collection = useMemo(() => {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const result = clubProducts.filter((product) => matchesCollection(product, filter, clubId) && words.every((word) => product.name.toLowerCase().includes(word)));
+    if (sort === 'price-low') result.sort((a,b) => a.price-b.price);
+    if (sort === 'price-high') result.sort((a,b) => b.price-a.price);
+    if (sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name));
+    return result;
+  }, [clubProducts, clubId, filter, query, sort]);
+
+  if (!club) return <section className="catalog-section container"><div className="catalog-empty"><ShirtFallback /><h1>Let’s find your club.</h1><p>That club collection could not be found. Explore the directory to get back to your team.</p><a href="#clubs" className="btn btn-dark">Browse club shops</a></div></section>;
+  if (club.previewUnavailable) return <section className="catalog-section container"><nav className="catalog-breadcrumb" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#clubs">Club shops</a><span aria-hidden="true">/</span><span aria-current="page">{club.shortName}</span></nav><div className="catalog-empty"><img className="club-external-crest" src={asset(club.logo)} alt={`${club.name} crest`} /><h1>{club.name}</h1><p>This club’s current collection is on the original ICON store. Visit it for product and ordering information.</p><a href={club.source} className="btn btn-dark" target="_blank" rel="noopener noreferrer">Visit current club shop <ExternalLink size={16} /></a></div></section>;
+
+  const heroMain = clubProducts.find((product) => clubId === 'east-ringwood' ? /training singlet/i.test(product.name) : /hoodie/i.test(product.name)) || clubProducts[0];
+  const heroSecondary = clubProducts.find((product) => clubId === 'east-ringwood' ? /warm.?up top/i.test(product.name) : /playing jersey/i.test(product.name));
+  const openGuide = () => { if (guideRef.current) { guideRef.current.open = true; guideRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+  const filters: [CollectionFilter, string][] = [['all','All kit'],['training','Training'],['playing','Playing kit'],['off-field','Off field'],['juniors', clubId === 'altona-roosters' ? "Kids’ sizes" : 'Juniors']];
+
+  return (
+    <div className="club-page" style={{ '--club-color': club.color, '--club-accent': club.secondaryColor } as CSSProperties}>
+      <section className="club-collection-hero"><div className="container club-hero-content"><nav className="catalog-breadcrumb" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#clubs">Club shops</a><span aria-hidden="true">/</span><span aria-current="page">{club.shortName}</span></nav><div className="club-collection-hero-grid"><div className="club-heading-identity"><div className="club-collection-crest"><img src={asset(club.logo)} alt={`${club.name} crest`} /></div><div className="club-heading-copy"><span className="eyebrow">YOUR CLUB COLLECTION</span><h1>{club.shortName}<br /><span>{club.sport === 'cricket' ? 'Cricket Club' : 'Rugby Club'}</span></h1><p>{club.description}</p><div className="club-demo-window"><CalendarDays size={16} aria-hidden="true" /><span>Demo store · Try your club order</span></div></div></div><div className="club-kit-art" aria-hidden="true">{heroSecondary && <img className="club-kit-secondary" src={asset(heroSecondary.image)} alt="" />}{heroMain && <img className="club-kit-main" src={asset(heroMain.image)} alt="" />}</div></div></div></section>
+
+      <div className="club-collection-benefits"><div className="container"><div><Store size={23} /><span><strong>{clubId === 'altona-roosters' ? 'Free club pickup' : 'Free Mitcham collection'}</strong><small>{clubId === 'altona-roosters' ? 'Collection with your club' : '10 Redland Drive, Mitcham'}</small></span></div><div><Truck size={24} /><span><strong>{money(club.shippingPrice || 0)} home delivery</strong><small>Reference store delivery option</small></span></div><button type="button" onClick={openGuide}><Ruler size={24} /><span><strong>Sizing & ordering help</strong><small>Get the right fit for your kit</small></span></button></div></div>
+
+      <section className="catalog-section container club-collection-section">
+        <div className="catalog-section-heading"><div><span className="eyebrow">REPRESENT. EVERY DAY.</span><h2 className="section-title">Wear your club with pride.</h2></div><p role="status" aria-live="polite">{collection.length} products <span>· AUD incl. GST</span></p></div>
+        <div className="club-collection-toolbar"><div className="club-collection-tabs" role="group" aria-label="Filter club collection">{filters.map(([id,label]) => <button type="button" className={filter === id ? 'is-active' : ''} key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}</div><label className="catalog-sort"><SlidersHorizontal size={16} aria-hidden="true" /><span className="catalog-sr-only">Sort club products</span><select value={sort} onChange={(event) => setSort(event.target.value as SortOrder)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select></label></div>
+        <label className="catalog-inline-search club-product-search"><Search size={18} aria-hidden="true" /><span className="catalog-sr-only">Search this club’s products</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your club kit" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear club product search"><X size={16} /></button>}</label>
+        {collection.length > 0 ? <div className="catalog-product-grid club-collection-grid">{collection.map((product) => <ProductCard product={product} onSelect={onSelect} key={product.id} />)}</div> : <div className="catalog-empty"><Search size={32} /><h2>There’s more kit to explore.</h2><p>Try another category or clear your search to see the rest of your club collection.</p><button type="button" className="btn btn-dark" onClick={() => { setFilter('all'); setQuery(''); }}>Show all club kit</button></div>}
+
+        <details className="club-guide" ref={guideRef}><summary><div><Ruler size={23} /><span>Sizing, delivery & ordering</span></div><ChevronDown size={22} /></summary><div className="club-guide-content"><div><span className="eyebrow">GET YOUR KIT RIGHT</span><h3>A good fit starts here.</h3><p>Check your garment size and the spelling of any personalisation before ordering. Product dropdowns show the available options for each item.</p><h4>Collection & delivery</h4><p>{club.deliveryNote}</p><h4>Ordering window</h4><p>This is a storefront demo. The dates on the original club references have passed; the club’s next ordering window and fulfilment timing need confirmation before live orders.</p><a href="mailto:michael@icon-sports.com.au" className="club-contact-link"><Mail size={18} />Ask Michael about your club kit</a></div><div className="club-size-guide-visual">{club.sizeGuide ? <><a href={asset(club.sizeGuide)} target="_blank" rel="noopener noreferrer"><img src={asset(club.sizeGuide)} alt={`${club.name} original garment size guide`} loading="lazy" /></a><a href={asset(club.sizeGuide)} target="_blank" rel="noopener noreferrer" className="club-guide-full-link">Open size guide full size <ExternalLink size={15} /></a></> : <div className="club-fit-note"><Ruler size={38} strokeWidth={1.3} /><h3>Need a hand with sizing?</h3><p>Ask our team for the correct garment measurements. Kids’ and adult sizes are listed in each product’s options.</p><a href="mailto:michael@icon-sports.com.au" className="btn btn-outline">Ask for a size guide</a></div>}</div></div></details>
+        <div className="club-demo-note"><Info size={18} aria-hidden="true" /><p>Explore the full shopping flow in this demo. Stock, pricing and ordering dates need confirmation before the store launches.</p></div>
+      </section>
+    </div>
+  );
+}
+
+function ShirtFallback() { return <Store size={34} aria-hidden="true" />; }
+
+export default ClubPage;

@@ -1,0 +1,245 @@
+/* A compact brand ribbon with solid/outlined type and fine sports-tape detailing. */
+.marquee-band {
+  --marquee-ink: #071e2a;
+  --marquee-face: #00b4dc;
+  --marquee-rule: rgb(7 30 42 / 10%);
+  position: relative;
+  overflow: hidden;
+  color: #ecf7fc;
+  background: var(--navy);
+}
+
+.marquee-header {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.marquee-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  white-space: nowrap;
+}
+
+.marquee-mini-stripes,
+.marquee-performance-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transform: skew(-20deg);
+}
+
+.marquee-mini-stripes i {
+  width: 4px;
+  height: 17px;
+  background: var(--brand);
+}
+
+.marquee-caption {
+  margin-left: auto;
+  font-size: 13px;
+  color: #b6c8d1;
+  letter-spacing: .01em;
+}
+
+.marquee-control {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 92px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #3b505c;
+  border-radius: 2px;
+  color: #f4fbff;
+  background: #102a37;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  transition: background .2s, border-color .2s;
+}
+
+.marquee-control:hover {
+  background: #1b3e4e;
+  border-color: var(--brand);
+}
+
+.marquee-control:focus-visible {
+  outline-offset: -3px;
+}
+
+.marquee-surface {
+  position: relative;
+  padding-block: 13px 15px;
+  color: var(--marquee-ink);
+  background-color: var(--marquee-face);
+  background-image: repeating-linear-gradient(90deg, transparent 0 119px, var(--marquee-rule) 119px 120px);
+  border-block: 1px solid rgb(255 255 255 / 15%);
+}
+
+.marquee-surface::before,
+.marquee-surface::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--marquee-rule);
+  pointer-events: none;
+}
+
+.marquee-surface::before { top: 6px; }
+.marquee-surface::after { bottom: 7px; }
+
+.marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: brand-ticker-loop var(--marquee-duration, 52s) linear infinite;
+  will-change: transform;
+}
+
+.marquee-copy {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100vw;
+}
+
+.marquee-word {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: clamp(20px, 2vw, 32px);
+  padding-right: clamp(20px, 2vw, 32px);
+}
+
+.marquee-lettering {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4.5vw, 68px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.marquee-word.is-outline .marquee-lettering {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--marquee-ink);
+}
+
+.marquee-period {
+  color: var(--marquee-ink);
+  -webkit-text-stroke: 0;
+}
+
+.marquee-brand-seal {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: clamp(40px, 3.6vw, 54px);
+  height: clamp(40px, 3.6vw, 54px);
+  border-radius: 50%;
+  background: #071e2a;
+  transform: rotate(-12deg);
+}
+
+.marquee-brand-seal::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #648997;
+  border-radius: inherit;
+}
+
+.marquee-brand-seal img {
+  width: 70%;
+  height: auto;
+  object-fit: contain;
+}
+
+.marquee-performance-mark {
+  gap: clamp(5px, .5vw, 8px);
+  margin-inline: 6px;
+}
+
+.marquee-performance-mark i {
+  width: clamp(8px, .8vw, 13px);
+  height: clamp(28px, 2.8vw, 42px);
+  background: var(--marquee-ink);
+}
+
+.marquee-performance-mark i:nth-child(2) { opacity: .55; }
+.marquee-performance-mark i:nth-child(3) { opacity: .23; }
+.marquee-band.is-paused .marquee-track { animation-play-state: paused; }
+
+.marquee-accessible-copy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.marquee-dark {
+  --marquee-ink: #dff4fc;
+  --marquee-face: #0b2230;
+  --marquee-rule: rgb(127 186 207 / 9%);
+  border-bottom: 1px solid #29414e;
+}
+
+.marquee-dark .marquee-word.is-outline .marquee-lettering {
+  -webkit-text-stroke-color: var(--brand);
+}
+
+.marquee-dark .marquee-period,
+.marquee-dark .marquee-performance-mark { color: var(--brand); }
+.marquee-dark .marquee-performance-mark i { background: var(--brand); }
+.marquee-dark .marquee-brand-seal { border: 1px solid #3f6d7e; }
+
+@keyframes brand-ticker-loop {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (max-width: 760px) {
+  .marquee-header { min-height: 48px; gap: 12px; justify-content: space-between; }
+  .marquee-kicker { gap: 10px; font-size: 11px; letter-spacing: .12em; }
+  .marquee-caption { display: none; }
+  .marquee-control { min-width: 82px; padding-inline: 10px; }
+  .marquee-surface { padding-block: 10px 12px; }
+  .marquee-lettering { font-size: clamp(34px, 6vw, 44px); }
+  .marquee-word { gap: 18px; padding-right: 18px; }
+  .marquee-brand-seal { width: 34px; height: 34px; }
+  .marquee-performance-mark { gap: 5px; }
+  .marquee-performance-mark i { width: 7px; height: 26px; }
+  .marquee-word.is-outline .marquee-lettering { -webkit-text-stroke-width: .8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { width: 100%; animation: none !important; transform: none !important; will-change: auto; }
+  .marquee-viewport { mask-image: none; }
+  .marquee-copy { min-width: 0; width: 100%; flex-wrap: wrap; gap: 12px 26px; padding-inline: 22px; justify-content: center; }
+  .marquee-copy:nth-child(2) { display: none; }
+  .marquee-word { padding: 0; gap: 0; }
+  .marquee-lettering { font-size: clamp(28px, 3.5vw, 48px); white-space: normal; text-align: center; }
+  .marquee-brand-seal, .marquee-performance-mark { display: none; }
+  .marquee-control { display: none; }
+}

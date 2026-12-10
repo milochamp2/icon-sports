@@ -1,0 +1,75 @@
+import { categories, clubs, products, sports } from '../data/catalog';
+import type { Club, Product, Sport } from '../types';
+
+const currencyFormatter = new Intl.NumberFormat('en-AU', {
+  style: 'currency',
+  currency: 'AUD',
+});
+
+/** Convert each monetary component before adding, avoiding floating-point totals. */
+function toCents(amount: number): number {
+  if (!Number.isFinite(amount)) return 0;
+  return Math.round((amount + Math.sign(amount) * Number.EPSILON) * 100);
+}
+
+export function money(amount: number): string {
+  return currencyFormatter.format(toCents(amount) / 100);
+}
+
+/** Returns a GST-inclusive unit price in dollars, including eligible name printing. */
+export function productPrice(
+  product: Product,
+  options: Record<string, string> = {},
+  personalisation = '',
+): number {
+  const variant = product.variantPrices?.find(({ options: variantOptions }) =>
+    Object.entries(variantOptions).every(([name, value]) => options[name] === value),
+  );
+  const baseCents = toCents(variant?.price ?? product.price);
+  const printCents = product.personalisable && personalisation.trim()
+    ? toCents(product.personalisationPrice ?? 5)
+    : 0;
+  return (baseCents + printCents) / 100;
+}
+
+function titleCase(id: string): string {
+  return id.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+}
+
+export function categoryName(id: string): string {
+  return categories.find((category) => category.id === id)?.name ?? titleCase(id);
+}
+
+export function getProduct(id: string): Product | undefined {
+  return products.find((product) => product.id === id);
+}
+
+export function getClub(id: string): Club | undefined {
+  return clubs.find((club) => club.id === id);
+}
+
+export function getSport(id: string): Sport | undefined {
+  return sports.find((sport) => sport.id === id);
+}
+
+export function sportName(id: string): string {
+  return getSport(id)?.name ?? titleCase(id);
+}
+
+/** Resolve public assets for either a domain root or a GitHub Pages subdirectory. */
+export function asset(path: string): string {
+  const value = path.trim();
+  if (!value) return '';
+  if (/^[a-z][a-z\d+.-]*:/i.test(value) || value.startsWith('//') || value.startsWith('#')) {
+    return value;
+  }
+
+  const configuredBase = import.meta.env.BASE_URL || '/';
+  const base = configuredBase.endsWith('/') ? configuredBase : `${configuredBase}/`;
+
+  // Also accept an already-prefixed path without duplicating its base directory.
+  if (base !== '/' && value.startsWith(base)) return value;
+
+  const relative = value.replace(/^(?:\.\/)+/, '').replace(/^\/+/, '');
+  return `${base}${relative}`;
+}

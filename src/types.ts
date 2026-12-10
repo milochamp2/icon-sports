@@ -1,9 +1,11 @@
+/** Selectable options shown on a product, such as Size or Colour. */
 export interface ProductOption {
   name: string;
   values: string[];
 }
 
-export interface VariantPrice {
+/** An inclusive unit price for a matching combination of options. */
+export interface ProductVariantPrice {
   options: Record<string, string>;
   price: number;
 }
@@ -22,19 +24,11 @@ export interface Product {
   description: string;
   details: string[];
   source: string;
-  sourceOptionsVerified: boolean;
   badge?: string | null;
-  taxNormalized?: boolean;
-  variantPrices?: VariantPrice[];
+  variantPrices?: ProductVariantPrice[];
   priceFrom?: boolean;
-}
-
-export interface Category {
-  id: string;
-  name: string;
-  image: string;
-  description: string;
-  sport: string;
+  sourceOptionsVerified?: boolean;
+  taxNormalized?: boolean;
 }
 
 export interface Club {
@@ -53,6 +47,20 @@ export interface Club {
   previewUnavailable?: boolean;
 }
 
+export interface Category {
+  id: string;
+  name: string;
+  image: string;
+  description: string;
+  sport: string;
+}
+
+export interface Sport {
+  id: string;
+  name: string;
+  image: string;
+}
+
 export interface Contact {
   name: string;
   role: string;
@@ -60,7 +68,7 @@ export interface Contact {
   phone: string;
 }
 
-export interface Contacts {
+export interface StoreContacts {
   teamwear: Contact;
   equipment: Contact;
   address: string;
@@ -72,15 +80,17 @@ export interface StoreData {
   products: Product[];
   clubs: Club[];
   categories: Category[];
-  contacts: Contacts;
-  currency: string;
+  contacts: StoreContacts;
+  sports: Sport[];
+  currency: 'AUD';
   pricesIncludeGst: boolean;
 }
 
+/** A browser-local cart line. Prices are always recalculated from the catalogue. */
 export interface CartItem {
   key: string;
-  id: string;
+  productId: string;
+  quantity: number;
   options: Record<string, string>;
   personalisation: string;
-  quantity: number;
 }
