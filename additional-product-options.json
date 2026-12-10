@@ -1,0 +1,158 @@
+{
+  "2275": [
+    {
+      "name": null,
+      "id": "variant-select-size",
+      "attributes": {
+        "class": "form-control variant-select",
+        "data-attribute": "size",
+        "id": "variant-select-size"
+      },
+      "options": [
+        {
+          "text": "SIZE 6",
+          "value": "size_6"
+        },
+        {
+          "text": "SIZE 7",
+          "value": "size_7"
+        }
+      ],
+      "parentText": "Size SIZE 6 SIZE 7 Not available in this option"
+    }
+  ],
+  "2110": [
+    {
+      "name": null,
+      "id": "variant-select-colour",
+      "attributes": {
+        "class": "form-control variant-select",
+        "data-attribute": "colour",
+        "id": "variant-select-colour"
+      },
+      "options": [
+        {
+          "text": "Green",
+          "value": "green"
+        },
+        {
+          "text": "Blue",
+          "value": "blue"
+        },
+        {
+          "text": "Orange",
+          "value": "orange"
+        },
+        {
+          "text": "Red",
+          "value": "red"
+        },
+        {
+          "text": "Yellow",
+          "value": "yellow"
+        }
+      ],
+      "parentText": "Colour Green Blue Orange Red Yellow Not available in this option"
+    },
+    {
+      "name": null,
+      "id": "variant-select-size",
+      "attributes": {
+        "class": "form-control variant-select",
+        "data-attribute": "size",
+        "id": "variant-select-size"
+      },
+      "options": [
+        {
+          "text": "SIZE 3",
+          "value": "size_3"
+        },
+        {
+          "text": "SIZE 6",
+          "value": "size_6"
+        },
+        {
+          "text": "SIZE 7",
+          "value": "size_7"
+        }
+      ],
+      "parentText": "Size SIZE 3 SIZE 6 SIZE 7 Not available in this option"
+    }
+  ],
+  "2844": [
+    {
+      "name": null,
+      "id": "variant-select-size",
+      "attributes": {
+        "class": "form-control variant-select",
+        "data-attribute": "size",
+        "id": "variant-select-size"
+      },
+      "options": [
+        {
+          "text": "SIZE 6",
+          "value": "size_6"
+        },
+        {
+          "text": "SIZE 7",
+          "value": "size_7"
+        }
+      ],
+      "parentText": "Size SIZE 6 SIZE 7 Not available in this option"
+    }
+  ],
+  "3043": [
+    {
+      "name": null,
+      "id": "variant-select-size",
+      "attributes": {
+        "class": "form-control variant-select",
+        "data-attribute": "size",
+        "id": "variant-select-size"
+      },
+      "options": [
+        {
+          "text": "SIZE4",
+          "value": "size4"
+        },
+        {
+          "text": "SIZE5",
+          "value": "size5"
+        },
+        {
+          "text": "SIZE6",
+          "value": "size6"
+        },
+        {
+          "text": "SIZE 3",
+          "value": "size_3"
+        }
+      ],
+      "parentText": "Size SIZE4 SIZE5 SIZE6 SIZE 3 Not available in this option"
+    }
+  ],
+  "3042": [],
+  "2882": [],
+  "2788": [
+    {
+      "name": null,
+      "id": "variant-select-colour",
+      "attributes": {
+        "class": "form-control variant-select",
+        "data-attribute": "colour",
+        "id": "variant-select-colour"
+      },
+      "options": [
+        {
+          "text": "Red",
+          "value": "red"
+        },
+        {
+          "text": "White",
+          "value": "white"
+        }
+      ],
+      "parentText": "Colour Red White Not available in this option"
+    }
+  ]
+}
