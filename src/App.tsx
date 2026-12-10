@@ -18,6 +18,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { TeamwearPage } from './pages/TeamwearPage';
 import { QuotePage } from './pages/QuotePage';
 import { ContactPage } from './pages/ContactPage';
+import { LoginPage } from './pages/LoginPage';
 import './styles/info.css';
 
 type InfoTopic = 'delivery' | 'sizing' | 'preview';
@@ -59,7 +60,7 @@ export default function App() {
 
   useEffect(() => {
     setSelectedProduct(null); setCartOpen(false); setSearchOpen(false); setInfo(null);
-    const title = ({ home: 'Made for your game', equipment: 'Sports equipment', clubs: 'Find your club', club: 'Your club shop', teamwear: 'Custom teamwear', quote: 'Get a quote', contact: 'Meet your local team', checkout: 'Checkout preview', product: routedProduct?.name ?? 'Product' } as Record<string, string>)[route] ?? 'Page not found';
+    const title = ({ home: 'Made for your game', equipment: 'Sports equipment', clubs: 'Find your club', club: 'Your club shop', teamwear: 'Custom teamwear', quote: 'Get a quote', contact: 'Meet your local team', checkout: 'Checkout preview', login: 'Log in or register', product: routedProduct?.name ?? 'Product' } as Record<string, string>)[route] ?? 'Page not found';
     document.title = `${title} | ICON Sports Melbourne`;
     if (!firstRoute.current) {
       window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
@@ -83,6 +84,7 @@ export default function App() {
     case 'quote': page = <QuotePage key={hash} initialType={params.get('type') ?? undefined} clubName={params.get('club') ?? undefined} />; break;
     case 'contact': page = <ContactPage />; break;
     case 'checkout': page = <CheckoutPage />; break;
+    case 'login': page = <LoginPage key={hash} next={params.get('next') ?? undefined} />; break;
     case 'product': page = routedProduct ? (routedProduct.club ? <ClubPage clubId={routedProduct.club} onSelect={openProduct} /> : <CatalogPage sport={routedProduct.sport} onSelect={openProduct} />) : null; break;
     default: page = null;
   }

@@ -1,11 +1,49 @@
-import { Mail, MapPin, Phone, Plus, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import { contacts } from '../data/catalog';
 import { asset } from '../lib/catalog';
+import { useAuth } from '../context/AuthContext';
+import { SocialLinks } from './SocialLinks';
+import '../styles/account.css';
 
 export function Footer({ onInfo }: { onInfo: (topic: 'delivery' | 'sizing' | 'preview') => void }) {
-  return <footer className="site-footer"><div className="container">
-    <div className="footer-top"><a className="footer-brand" href="#home" aria-label="ICON Sports Melbourne home"><img src={asset('assets/icon-logo.png')} alt="ICON Sports" /><span>MELBOURNE</span></a><p>For the love of the game.<br /><strong>For the people who play it.</strong></p><a href="#quote" className="footer-conversation">Let’s talk about your team<Plus size={22} /></a></div>
-    <div className="footer-grid"><div className="footer-intro"><span className="eyebrow">YOUR LOCAL SPORTS PARTNER</span><p>Equipment, teamwear and club essentials.<br />From our Melbourne team to yours.</p><div className="footer-preview"><ShieldCheck size={17} /><span>Storefront preview<br /><small>Explore the shopping experience</small></span></div></div><div><h3>Get in the game</h3><a href="#equipment">Sports equipment</a><a href="#equipment/afl">AFL essentials</a><a href="#clubs">Find your club</a><a href="#teamwear">Custom teamwear</a><a href="#quote">Request a quote</a></div><div><h3>Here to help</h3><a href="#contact">Contact our team</a><button onClick={() => onInfo('delivery')}>Delivery & collection</button><button onClick={() => onInfo('sizing')}>Sizing & personalisation</button><button onClick={() => onInfo('preview')}>About this preview</button><a href="https://melbourne.icon-sports.com.au/" target="_blank" rel="noreferrer">Current ICON store</a></div><div className="footer-contact"><h3>Meet your local team</h3><a href="#contact"><MapPin size={15} />{contacts.address}</a><a href="tel:0398733511"><Phone size={15} />{contacts.phone}</a><a href={`mailto:${contacts.teamwear.email}`}><Mail size={15} />{contacts.teamwear.email}</a><a href={`mailto:${contacts.equipment.email}`}><Mail size={15} />{contacts.equipment.email}</a></div></div>
-    <div className="footer-bottom"><span>© 2026 ICON Sports Melbourne. Storefront concept.</span><button onClick={() => onInfo('preview')}>AUD · Preview prices include GST</button><div className="payment-marks" aria-label="Payment methods shown in checkout demo"><span>VISA</span><span>mastercard</span><span>PayPal</span><span>Apple Pay</span></div></div>
-  </div></footer>;
+  const { customer } = useAuth();
+  return <footer className="site-footer-v2">
+    <div className="container">
+      <div className="sf-cta">
+        <div><span className="eyebrow">BUILT AROUND YOUR TEAM</span><h2>Ready for <em>your</em> next season?</h2></div>
+        <div className="sf-cta-actions"><a href="#quote" className="btn btn-primary">Get a team quote</a><a href="tel:0398733511" className="btn btn-outline-light"><Phone size={16} />{contacts.phone}</a></div>
+      </div>
+
+      <div className="sf-grid">
+        <div className="sf-brand">
+          <a href="#home" aria-label="ICON Sports Melbourne home"><img src={asset('assets/icon-logo.png')} alt="ICON Sports" width="150" height="48" /></a>
+          <p>Sports equipment, custom teamwear and club shops. From our Melbourne team to yours.</p>
+          <span className="sf-follow">Follow the team</span>
+          <SocialLinks />
+        </div>
+        <nav aria-label="Shop">
+          <h3>Shop</h3>
+          <a href="#equipment">Sports equipment</a><a href="#equipment/afl">AFL essentials</a><a href="#clubs">Club shops</a><a href="#teamwear">Custom teamwear</a><a href="#quote">Request a quote</a>
+        </nav>
+        <nav aria-label="Information">
+          <h3>Information</h3>
+          <a href="#contact">Contact our team</a><button type="button" onClick={() => onInfo('delivery')}>Delivery & collection</button><button type="button" onClick={() => onInfo('sizing')}>Sizing & personalisation</button><button type="button" onClick={() => onInfo('preview')}>About this storefront</button>
+          {customer ? <a href="#checkout">Checkout</a> : <a href="#login">Log in or register</a>}
+        </nav>
+        <address className="sf-store">
+          <h3>Store information</h3>
+          <a href="https://www.google.com/maps/search/?api=1&query=10+Redland+Drive+Mitcham+VIC+3132" target="_blank" rel="noreferrer"><MapPin size={16} /><span>10 Redland Drive<br />Mitcham VIC 3132<small>Get directions <ArrowUpRight size={12} /></small></span></a>
+          <a href="tel:0398733511"><Phone size={16} /><span>{contacts.phone}</span></a>
+          <a href={`mailto:${contacts.teamwear.email}`}><Mail size={16} /><span>{contacts.teamwear.email}<small>Teamwear & club shops</small></span></a>
+          <a href={`mailto:${contacts.equipment.email}`}><Mail size={16} /><span>{contacts.equipment.email}<small>Equipment</small></span></a>
+        </address>
+      </div>
+
+      <div className="sf-bottom">
+        <span>© {new Date().getFullYear()} ICON Sports Melbourne. All rights reserved.</span>
+        <span className="sf-gst">Prices in AUD, including GST</span>
+        <div className="sf-payments" aria-label="Payment methods shown in the checkout preview"><span>VISA</span><span>Mastercard</span><span>PayPal</span><span>Apple Pay</span></div>
+      </div>
+    </div>
+  </footer>;
 }
