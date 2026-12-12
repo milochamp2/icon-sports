@@ -253,6 +253,16 @@
 .commerce-payment-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .commerce-payment-methods button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 51px; padding: 9px; border: 1px solid #d5dde1; background: #fff; border-radius: 3px; font: inherit; font-size: 14px; font-weight: 600; color: #576d79; cursor: pointer; }
 .commerce-payment-methods button.is-selected { border-color: #0a1822; background: #0a1822; color: #fff; }
+.commerce-payment-label { margin: 22px 0 10px; color: #0a1822; font: 600 14px/1.4 'DM Sans', sans-serif; letter-spacing: 0; text-transform: none; }
+.commerce-account-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.commerce-account-methods button { display: flex; align-items: flex-start; gap: 13px; padding: 16px; border: 1px solid #d5dde1; border-radius: 3px; background: #fff; color: #42606f; font: inherit; text-align: left; cursor: pointer; }
+.commerce-account-methods button:hover { border-color: #94b9c7; }
+.commerce-account-methods button.is-selected { border-color: #00a5cf; background: #f4fbfd; box-shadow: inset 0 0 0 1px #00a5cf; }
+.commerce-account-methods svg { flex: 0 0 auto; margin-top: 1px; }
+.commerce-account-methods strong { display: block; color: #0a1822; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.commerce-account-methods small { display: block; margin-top: 2px; color: #65757f; font-size: 12px; line-height: 1.5; }
+.commerce-billing-fields { margin-top: 24px; }
+.commerce-billing-note { margin: 0; color: #65757f; font-size: 13px; line-height: 1.6; }
 .commerce-payment-preview { display: flex; align-items: flex-start; gap: 14px; padding: 23px 20px; margin-top: 16px; background: #f3f5f6; border-radius: 3px; color: #54707f; }
 .commerce-payment-preview > svg { flex: 0 0 auto; }
 .commerce-payment-preview strong { color: #233e4d; font-size: 14px; font-weight: 600; }
@@ -369,6 +379,8 @@
   .commerce-checkout-step legend { font-size: 30px; }
   .commerce-form-grid { gap: 18px 15px; }
   .commerce-payment-methods { gap: 8px; }
+  .commerce-account-methods { grid-template-columns: 1fr; }
+  .commerce-billing-fields .commerce-field { grid-column: 1 / -1; }
   .commerce-payment-methods button { gap: 6px; font-size: 14px; padding: 8px 5px; }
   .commerce-delivery-choice { grid-template-columns: 16px minmax(0, 1fr) auto; gap: 12px; padding: 17px 14px; }
   .commerce-delivery-choice > svg { display: none; }

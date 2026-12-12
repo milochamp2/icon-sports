@@ -1,13 +1,21 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Check, ChevronDown, CreditCard, Info, LockKeyhole, MapPin, PackageCheck, ShoppingBag, Truck, Wallet } from 'lucide-react';
+import { Check, ChevronDown, ClipboardList, CreditCard, FileText, Info, LockKeyhole, MapPin, PackageCheck, ShoppingBag, Truck, Wallet } from 'lucide-react';
 import type { CartItem } from '../types';
 import { asset, getProduct, money, productPrice } from '../lib/catalog';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import '../styles/commerce.css';
 
 type Delivery = 'pickup' | 'delivery';
-type Payment = 'Card' | 'PayPal' | 'Apple Pay';
+type AccountPayment = 'Purchase order' | 'Invoice';
+type Payment = AccountPayment | 'Card' | 'PayPal' | 'Apple Pay';
+
+const accountMethods: { id: AccountPayment; detail: string; icon: typeof FileText }[] = [
+  { id: 'Purchase order', detail: 'Enter your school’s PO number', icon: ClipboardList },
+  { id: 'Invoice', detail: 'We send an invoice to your accounts team', icon: FileText },
+];
+const isAccountPayment = (payment: Payment): payment is AccountPayment => payment === 'Purchase order' || payment === 'Invoice';
 
 interface DemoConfirmation {
   firstName: string;
@@ -15,6 +23,7 @@ interface DemoConfirmation {
   count: number;
   total: number;
   payment: Payment;
+  billing: { organisation: string; accountsEmail: string; poNumber: string } | null;
   delivery: Delivery;
   pickup: string;
 }
@@ -67,8 +76,11 @@ function OrderSummary({ delivery, onEdit }: { delivery: Delivery; onEdit: () => 
 
 export function CheckoutPage() {
   const { items, count, subtotal, clearCart } = useCart();
+  const { customer } = useAuth();
   const [delivery, setDelivery] = useState<Delivery>('pickup');
-  const [payment, setPayment] = useState<Payment>('Card');
+  const [payment, setPayment] = useState<Payment>(() =>
+    // Equipment-only orders are mostly schools, who pay on account.
+    items.some(item => getProduct(item.productId)?.club) ? 'Card' : 'Purchase order');
   const [confirmation, setConfirmation] = useState<DemoConfirmation | null>(null);
   const shipping = orderShipping(items);
   const pickup = pickupLocation(items);
@@ -77,7 +89,8 @@ export function CheckoutPage() {
     event.preventDefault();
     if (!event.currentTarget.reportValidity() || !items.length) return;
     const form = new FormData(event.currentTarget);
-    const firstName = String(form.get('firstName') ?? '').trim();
+    const text = (name: string) => String(form.get(name) ?? '').trim();
+    const firstName = text('firstName');
     const total = (Math.round(subtotal * 100) + (delivery === 'delivery' ? Math.round(shipping * 100) : 0)) / 100;
     setConfirmation({
       firstName,
@@ -85,6 +98,7 @@ export function CheckoutPage() {
       count,
       total,
       payment,
+      billing: isAccountPayment(payment) ? { organisation: text('organisation'), accountsEmail: text('accountsEmail'), poNumber: text('poNumber') } : null,
       delivery,
       pickup,
     });
@@ -107,7 +121,12 @@ export function CheckoutPage() {
             <div className="commerce-confirmation-summary">
               <div className="commerce-summary-line"><span>{confirmation.count} {confirmation.count === 1 ? 'item' : 'items'}</span><strong>{money(confirmation.total)}</strong></div>
               <div className="commerce-summary-line"><span>Receive your gear</span><span>{confirmation.delivery === 'pickup' ? 'Free collection' : 'Delivery'}</span></div>
-              <div className="commerce-summary-line"><span>Payment preview</span><span>{confirmation.payment}</span></div>
+              <div className="commerce-summary-line"><span>Payment</span><span>{confirmation.payment}</span></div>
+              {confirmation.billing && <>
+                {confirmation.billing.poNumber && <div className="commerce-summary-line"><span>PO number</span><span>{confirmation.billing.poNumber}</span></div>}
+                <div className="commerce-summary-line"><span>Bill to</span><span>{confirmation.billing.organisation}</span></div>
+                <div className="commerce-summary-line"><span>Invoice goes to</span><span>{confirmation.billing.accountsEmail}</span></div>
+              </>}
             </div>
             <p className="commerce-confirmation-note">Your entered details were not submitted to ICON or saved. No confirmation email has been sent.</p>
             <div className="commerce-confirmation-actions"><a href="#home" className="btn btn-dark">Back to the store</a><a href="#quote" className="btn btn-outline">Prepare an enquiry</a></div>
@@ -180,20 +199,34 @@ export function CheckoutPage() {
                 )}
               </fieldset>
               <fieldset className="commerce-checkout-step commerce-payment-step">
-                <legend>Payment preview</legend>
-                <p className="commerce-step-description">Explore your preferred way to pay.</p>
-                <div className="commerce-payment-methods" role="group" aria-label="Payment preview method">
+                <legend>Payment</legend>
+                <h3 className="commerce-payment-label">Schools and clubs</h3>
+                <div className="commerce-account-methods" role="group" aria-label="Pay on account">
+                  {accountMethods.map(({ id, detail, icon: Icon }) => (
+                    <button key={id} type="button" onClick={() => setPayment(id)} aria-pressed={payment === id} className={payment === id ? 'is-selected' : ''}>
+                      <Icon size={21} strokeWidth={1.6} aria-hidden="true" /><span><strong>{id}</strong><small>{detail}</small></span>
+                    </button>
+                  ))}
+                </div>
+                <h3 className="commerce-payment-label">Pay now</h3>
+                <div className="commerce-payment-methods" role="group" aria-label="Pay now">
                   {(['Card', 'PayPal', 'Apple Pay'] as Payment[]).map(method => (
                     <button key={method} type="button" onClick={() => setPayment(method)} aria-pressed={payment === method} className={payment === method ? 'is-selected' : ''}>
                       {method === 'Card' ? <CreditCard size={20} aria-hidden="true" /> : <Wallet size={19} aria-hidden="true" />}{method}
                     </button>
                   ))}
                 </div>
-                <div className="commerce-payment-preview" aria-live="polite">
+                {isAccountPayment(payment) ? <div className="commerce-form-grid commerce-billing-fields">
+                  {payment === 'Purchase order' && <div className="commerce-field commerce-field-full"><label htmlFor="checkout-po">Purchase order number *</label><input id="checkout-po" name="poNumber" placeholder="e.g. PO-10482" maxLength={40} pattern=".*\S.*" title="Enter your purchase order number" autoComplete="off" required /></div>}
+                  <div className="commerce-field commerce-field-full"><label htmlFor="checkout-organisation">School or club name *</label><input id="checkout-organisation" name="organisation" autoComplete="organization" placeholder="Name to show on the invoice" defaultValue={customer?.club} maxLength={120} pattern=".*\S.*" title="Enter your school or club name" required /></div>
+                  <div className="commerce-field"><label htmlFor="checkout-accounts-email">Accounts email *</label><input id="checkout-accounts-email" name="accountsEmail" type="email" autoComplete="off" placeholder="accounts@yourschool.vic.edu.au" maxLength={150} required /></div>
+                  <div className="commerce-field"><label htmlFor="checkout-abn">ABN <span>Optional</span></label><input id="checkout-abn" name="abn" inputMode="numeric" autoComplete="off" placeholder="11 digits" pattern="(\s*[0-9]){11}\s*" title="An ABN has 11 digits" maxLength={16} /></div>
+                  <p className="commerce-billing-note commerce-field-full">Account approval and payment terms are confirmed by ICON.</p>
+                </div> : <div className="commerce-payment-preview" aria-live="polite">
                   <LockKeyhole size={24} strokeWidth={1.5} aria-hidden="true" />
                   <div><strong>{payment} payment preview</strong><p>No payment details needed. A payment provider will handle this step when the live store is connected.</p></div>
-                </div>
-                <label className="commerce-demo-consent"><input type="checkbox" name="demoConsent" required /><span>I understand this is a demo order and no payment will be taken.</span></label>
+                </div>}
+                <label className="commerce-demo-consent"><input type="checkbox" name="demoConsent" required /><span>I understand this is a demo order and nothing will be ordered, invoiced or charged.</span></label>
                 <button className="btn btn-dark commerce-full-width commerce-complete-button" type="submit">Complete demo order</button>
                 <p className="commerce-checkout-privacy">Your form details stay in this preview and are not saved or sent.</p>
               </fieldset>

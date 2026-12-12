@@ -42,7 +42,7 @@ export function Footer({ onInfo }: { onInfo: (topic: 'delivery' | 'sizing' | 'pr
       <div className="sf-bottom">
         <span>© {new Date().getFullYear()} ICON Sports Melbourne. All rights reserved.</span>
         <span className="sf-gst">Prices in AUD, including GST</span>
-        <div className="sf-payments" aria-label="Payment methods shown in the checkout preview"><span>VISA</span><span>Mastercard</span><span>PayPal</span><span>Apple Pay</span></div>
+        <div className="sf-payments" aria-label="Payment methods shown in the checkout preview"><span>Purchase order</span><span>Invoice</span><span>VISA</span><span>Mastercard</span><span>PayPal</span><span>Apple Pay</span></div>
       </div>
     </div>
   </footer>;

@@ -93,7 +93,7 @@
 .sf-store>a:hover small,.sf-store>a:hover>span{color:#fff}
 .sf-bottom{display:flex;align-items:center;gap:22px;padding:22px 0 26px;border-top:1px solid #ffffff17;font-size:12px;color:#7f99a6}
 .sf-gst{margin-left:auto}
-.sf-payments{display:flex;gap:7px}
+.sf-payments{display:flex;flex-wrap:wrap;gap:7px}
 .sf-payments span{font-size:10px;font-weight:700;padding:5px 8px;border:1px solid #ffffff24;border-radius:3px;color:#c7d5dc}
 
 @media(max-width:1100px){.sf-grid{grid-template-columns:1fr 1fr;gap:40px 48px}}
