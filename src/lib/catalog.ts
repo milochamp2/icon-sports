@@ -1,5 +1,5 @@
 import { categories, clubs, products, sports } from '../data/catalog';
-import type { Club, Product, Sport } from '../types';
+import type { Category, Club, Product, Sport } from '../types';
 
 const currencyFormatter = new Intl.NumberFormat('en-AU', {
   style: 'currency',
@@ -38,6 +38,18 @@ function titleCase(id: string): string {
 
 export function categoryName(id: string): string {
   return categories.find((category) => category.id === id)?.name ?? titleCase(id);
+}
+
+/** Equipment for one sport, or the whole range when no sport (or "all") is given. */
+export function equipmentFor(sport?: string): Product[] {
+  return products.filter((product) => !product.club && (!sport || sport === 'all' || product.sports?.includes(sport)));
+}
+
+/** Categories that contain at least one of these products, with how many. */
+export function groupsFor(items: Product[]): { group: Category; count: number }[] {
+  return categories
+    .map((group) => ({ group, count: items.filter((item) => item.category === group.id).length }))
+    .filter(({ count }) => count > 0);
 }
 
 export function getProduct(id: string): Product | undefined {

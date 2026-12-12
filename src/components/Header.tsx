@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Search, ShoppingBag, Menu, ChevronDown, Phone, Plus, MapPin, X, Grid2X2, LogIn, LogOut, UserRound, ArrowRight } from 'lucide-react';
-import { sports, categories, clubs } from '../data/catalog';
-import { asset } from '../lib/catalog';
+import { sports, clubs } from '../data/catalog';
+import { asset, equipmentFor, groupsFor } from '../lib/catalog';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { Modal } from './Modal';
@@ -33,7 +33,7 @@ export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCa
     return () => { window.removeEventListener('scroll', onScroll); document.removeEventListener('keydown', onEscape); };
   }, []);
   const selectedSport = sports.find(item => item.id === sport) ?? sports[0];
-  const sportCategories = categories.filter(item => item.sport === sport || (sport !== 'afl' && ['bibs', 'training-aids', 'accessories'].includes(item.id)));
+  const sportCategories = groupsFor(equipmentFor(sport)).slice(0, 8);
   const dismiss = () => { setMenu(null); setMobile(false); };
   return <>
     <div className="utility-bar"><div className="container utility-inner"><span>FOR THE LOVE OF THE GAME.</span><a href="#contact"><MapPin size={12} /> Melbourne based. Club focused.</a><a href="tel:0398733511"><Phone size={12} /> 03 9873 3511</a></div></div>
@@ -62,7 +62,7 @@ export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCa
       </div>
       {menu === 'equipment' && <div className="mega-panel" id="equipment-menu"><div className="container mega-grid">
         <div className="mega-sports"><span className="eyebrow">FIND YOUR GAME</span>{sports.slice(0, 6).map(item => <a onMouseEnter={() => setSport(item.id)} onFocus={() => setSport(item.id)} onClick={dismiss} className={sport === item.id ? 'selected' : ''} href={`#equipment/${item.id}`} key={item.id}>{item.name}<Plus size={15} /></a>)}<a href="#equipment" onClick={dismiss} className="all-sports"><Grid2X2 size={16} />View all sports</a></div>
-        <div className="mega-categories"><span className="eyebrow">{selectedSport.name.toUpperCase()} ESSENTIALS</span><div>{sportCategories.map(category => <a href={`#equipment/${category.sport === sport || sport === 'fitness' ? sport : 'all'}/${category.id}`} onClick={dismiss} key={category.id}><img src={asset(category.image)} alt="" />{category.name}</a>)}</div></div>
+        <div className="mega-categories"><span className="eyebrow">{selectedSport.name.toUpperCase()} ESSENTIALS</span><div>{sportCategories.map(({ group: category }) => <a href={`#equipment/${sport}/${category.id}`} onClick={dismiss} key={category.id}><img src={asset(category.image)} alt="" />{category.name}</a>)}</div></div>
         <a className="mega-feature" href={`#equipment/${sport}`} onClick={dismiss}><img src={asset(selectedSport.image)} alt={`${selectedSport.name} equipment`} /><div><span className="eyebrow">READY FOR YOUR NEXT SESSION</span><h3>Make it<br />your game.</h3><span className="small-link">Shop {selectedSport.name}</span></div></a>
       </div></div>}
       {menu === 'clubs' && <div className="mega-panel" id="clubs-menu"><div className="container club-mega"><div><span className="eyebrow">ONE CLUB. ONE PLACE.</span><h3>Your colours.<br />Your club shop.</h3><p>Find your official kit, choose your fit and wear it with pride.</p><a href="#clubs" className="btn btn-dark" onClick={dismiss}>Find your club</a></div><div className="club-menu-grid">{clubs.map(club => <a key={club.id} href={club.previewUnavailable ? club.source : `#club/${club.id}`} target={club.previewUnavailable ? '_blank' : undefined} rel={club.previewUnavailable ? 'noreferrer' : undefined} onClick={dismiss}><img src={asset(club.logo)} alt="" /><span>{club.shortName}<small>{club.previewUnavailable ? 'Current club store' : `${club.sport} collection`}</small></span><Plus size={16} /></a>)}</div></div></div>}
@@ -71,7 +71,7 @@ export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCa
     <Modal open={mobile} onClose={dismiss} title="Find your game" variant="panel" className="mobile-nav-modal">
       <nav className="mobile-navigation" aria-label="Mobile navigation">
         <button className="mobile-group" onClick={() => setExpanded(expanded === 'equipment' ? null : 'equipment')} aria-expanded={expanded === 'equipment'}>Sports equipment{expanded === 'equipment' ? <X size={17} /> : <Plus size={17} />}</button>
-        {expanded === 'equipment' && <div className="mobile-subnav"><a href="#equipment" onClick={dismiss}>All sports</a>{sports.slice(0, 8).map(item => <details key={item.id}><summary>{item.name}<ChevronDown size={15} /></summary><div><a onClick={dismiss} href={`#equipment/${item.id}`}>Shop all {item.name}</a>{categories.filter(cat => cat.sport === item.id).map(cat => <a onClick={dismiss} key={cat.id} href={`#equipment/${item.id}/${cat.id}`}>{cat.name}</a>)}</div></details>)}</div>}
+        {expanded === 'equipment' && <div className="mobile-subnav"><a href="#equipment" onClick={dismiss}>All sports</a>{sports.slice(0, 8).map(item => <details key={item.id}><summary>{item.name}<ChevronDown size={15} /></summary><div><a onClick={dismiss} href={`#equipment/${item.id}`}>Shop all {item.name}</a>{groupsFor(equipmentFor(item.id)).map(({ group: cat }) => <a onClick={dismiss} key={cat.id} href={`#equipment/${item.id}/${cat.id}`}>{cat.name}</a>)}</div></details>)}</div>}
         <button className="mobile-group" onClick={() => setExpanded(expanded === 'clubs' ? null : 'clubs')} aria-expanded={expanded === 'clubs'}>Club shops{expanded === 'clubs' ? <X size={17} /> : <Plus size={17} />}</button>
         {expanded === 'clubs' && <div className="mobile-subnav"><a href="#clubs" onClick={dismiss}>Find your club</a>{clubs.map(club => <a href={club.previewUnavailable ? club.source : `#club/${club.id}`} target={club.previewUnavailable ? '_blank' : undefined} rel="noreferrer" onClick={dismiss} key={club.id}>{club.shortName}</a>)}</div>}
         <a className="mobile-group" href="#teamwear" onClick={dismiss}>Custom teamwear</a><a className="mobile-group" href="#contact" onClick={dismiss}>Contact our team</a><a className="btn btn-primary" href="#quote" onClick={dismiss}>Get a team quote</a>

@@ -13,7 +13,7 @@ interface HomePageProps {
 
 export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePageProps) {
   const reducedMotion = useReducedMotion();
-  const featuredNames = ['SSA Leather Football', 'SSA Sports Mesh Bibs', 'AFL Coaches Board', 'Traffic Cone & Pole Set'];
+  const featuredNames = ['SSA Leather Football', 'SSA Sports Mesh Bibs', 'AFL Coaches Board', 'Traffic Cone Pole Set'];
   const featured = featuredNames.map(name => products.find(product => !product.club && product.name.includes(name))).filter((product): product is Product => !!product);
   const collection = clubs.filter(club => !club.previewUnavailable);
   const goToSports = () => document.getElementById('shop-by-sport')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
@@ -72,7 +72,7 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
     </div></section>
 
     <section className="section audience-section"><div className="container"><Reveal><div className="section-heading"><div><span className="eyebrow">A PARTNER IN YOUR CORNER</span><h2 className="section-title">Built around your team.</h2></div></div></Reveal><div className="audience-grid">{[
-      { icon: School, title: 'Schools & academies', copy: 'The uniforms, PE essentials and equipment to keep every student in the game.', href: '#quote?type=school', label: 'Equip your school' },
+      { icon: School, title: 'Schools & academies', copy: 'The uniforms, PE essentials and equipment to keep every student in the game.', href: '#equipment', label: 'Equip your school' },
       { icon: ShieldCheck, title: 'Clubs & communities', copy: 'From the first team to the youngest supporters. One club, together.', href: '#clubs', label: 'Find your club shop' },
       { icon: Trophy, title: 'Coaches & teams', copy: 'Better sessions start with the right tools. Make every training night count.', href: '#equipment/all/training-aids', label: 'Build your training kit' },
     ].map((item, index) => <Reveal key={item.title} delay={index * 70}><a className="audience-card" href={item.href}><item.icon size={31} strokeWidth={1.3} /><h3>{item.title}</h3><p>{item.copy}</p><span>{item.label}<Plus size={18} /></span></a></Reveal>)}</div></div></section>

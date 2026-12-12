@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clubs, products, sports } from '../data/catalog';
-import { asset, getProduct, money, productPrice } from './catalog';
+import { categories, equipmentGroup } from '../data/equipment';
+import { asset, equipmentFor, getProduct, groupsFor, money, productPrice, sportName } from './catalog';
 import type { Product } from '../types';
 
 function requiredProduct(id: string): Product {
@@ -12,14 +13,52 @@ function requiredProduct(id: string): Product {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('catalogue migration', () => {
-  it('retains all equipment, club products, clubs and sports without duplicate IDs', () => {
-    expect(products).toHaveLength(73);
-    expect(products.filter((product) => product.club === null)).toHaveLength(32);
+  it('retains club products, clubs and sports without duplicate IDs', () => {
     expect(products.filter((product) => product.club === 'east-ringwood')).toHaveLength(30);
     expect(products.filter((product) => product.club === 'altona-roosters')).toHaveLength(11);
-    expect(new Set(products.map((product) => product.id)).size).toBe(73);
+    expect(new Set(products.map((product) => product.id)).size).toBe(products.length);
     expect(clubs).toHaveLength(7);
     expect(sports).toHaveLength(24);
+  });
+});
+
+describe('imported equipment range', () => {
+  const equipment = equipmentFor();
+
+  it('is complete enough to sell from', () => {
+    expect(equipment.length).toBeGreaterThan(400);
+    for (const item of equipment) {
+      expect(item.name, item.id).toBeTruthy();
+      expect(item.name + item.description, item.id).not.toMatch(/&[a-z]+;|<[a-z]/i);
+      expect(item.price, item.id).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('puts every product in a real category and at least one real sport', () => {
+    const groupIds = categories.map((group) => group.id);
+    const sportIds = sports.map((sport) => sport.id);
+    for (const item of equipment) {
+      expect(groupIds, item.name).toContain(item.category);
+      expect(item.sports?.length, item.name).toBeGreaterThan(0);
+      for (const sport of item.sports ?? []) expect(sportIds, sportName(sport)).toContain(sport);
+    }
+    expect(groupsFor(equipment).reduce((total, { count }) => total + count, 0)).toBe(equipment.length);
+  });
+
+  it('prices every variant with options the product actually offers', () => {
+    for (const item of equipment) for (const variant of item.variantPrices ?? []) {
+      expect(variant.price, item.name).toBeGreaterThan(0);
+      for (const [name, value] of Object.entries(variant.options)) {
+        expect(item.options.find((option) => option.name === name)?.values, item.name).toContain(value);
+      }
+    }
+  });
+
+  it('sorts catch-all accessories by what they are', () => {
+    expect(equipmentGroup('accessories', 'Batting Cone')).toBe('training-aids');
+    expect(equipmentGroup('accessories', 'Netball Coaches Board')).toBe('coaching');
+    expect(equipmentGroup('accessories', 'Silicone Nose Clips')).toBe('swimming');
+    expect(equipmentGroup('a-new-store-category', 'Anything')).toBe('accessories');
   });
 });
 

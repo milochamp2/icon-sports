@@ -110,6 +110,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setToast('Choose your product options and a quantity between 1 and 99.');
       return false;
     }
+    if (productPrice(product, options) <= 0) {
+      setToast('This item is priced on request. Ask our team for a quote.');
+      return false;
+    }
     const personalisation = product.personalisable ? candidateName.trim().slice(0, 24) : '';
     const key = lineKey(product.id, options, personalisation);
     const existing = items.find(item => item.key === key);

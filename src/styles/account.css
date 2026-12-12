@@ -1,5 +1,5 @@
 /* Header: Log in button and signed-in account menu */
-.header-login{margin:0 0 0 10px;min-height:44px;padding:11px 20px;font-size:13px;gap:8px;border-radius:2px}
+.btn.header-login{margin:0 0 0 10px;min-height:44px;padding:11px 20px;font-size:13px;gap:8px;border-radius:2px}
 .header-login:hover{background:#0b97bd;color:#fff}
 .account-menu{position:relative}
 .account-button{position:relative}
@@ -104,7 +104,7 @@
   .sf-cta{flex-direction:column;align-items:flex-start}
 }
 @media(max-width:760px){
-  .header-login{margin-left:4px;padding:10px 13px;min-height:40px}
+  .btn.header-login{margin-left:4px;padding:10px 13px;min-height:40px}
   .account-visual{min-height:220px}
   .account-visual h1{font-size:48px}
   .account-panel{padding:0}
@@ -116,5 +116,5 @@
   .sf-bottom{flex-direction:column;align-items:flex-start;gap:12px}
   .sf-gst{margin-left:0}
 }
-@media(max-width:420px){.header-login span{display:none}.header-login{padding:10px 11px}}
+@media(max-width:420px){.header-login span{display:none}.btn.header-login{padding:10px 11px}}
 @media(prefers-reduced-motion:reduce){.account-popover{animation:none}.social-links a,.account-submit svg{transition:none}}

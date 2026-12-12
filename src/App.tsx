@@ -10,6 +10,7 @@ import { SearchDialog } from './components/SearchDialog';
 import { ScrollProgress, useReducedMotion } from './components/Motion';
 import { ProductDetail } from './components/ProductDetail';
 import { CartDrawer } from './components/CartDrawer';
+import { OrderBar } from './components/OrderBar';
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { ClubsPage } from './pages/ClubsPage';
@@ -95,6 +96,7 @@ export default function App() {
     <ScrollProgress />
     <Header route={hash} onSearch={() => setSearchOpen(true)} onCart={() => setCartOpen(true)} />
     <main id="main-content" ref={main} tabIndex={-1} key={`${route}-${slug ?? ''}`}>{page}</main>
+    {['equipment', 'product', 'club'].includes(route) && <OrderBar onReview={() => setCartOpen(true)} />}
     <Footer onInfo={setInfo} />
     <BackToTop />
     <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} onSelect={openProduct} />

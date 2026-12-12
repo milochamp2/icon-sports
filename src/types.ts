@@ -16,6 +16,8 @@ export interface Product {
   price: number;
   category: string;
   sport: string;
+  /** Every sport this product is sold under; equipment can belong to several. */
+  sports?: string[];
   image: string;
   club: string | null;
   options: ProductOption[];
@@ -52,7 +54,6 @@ export interface Category {
   name: string;
   image: string;
   description: string;
-  sport: string;
 }
 
 export interface Sport {

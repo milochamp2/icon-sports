@@ -54,10 +54,10 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
             <span className="eyebrow">{club ? club.shortName + ' · Club collection' : sportName(product.sport) + ' · ' + categoryName(product.category)}</span>
             <h2>{product.name}</h2>
             <div className="commerce-detail-price" aria-live="polite">
-              <strong>{money(unitPrice)}</strong><span>AUD incl. GST</span>
+              {product.price > 0 ? <><strong>{product.priceFrom && product.options.some(option => !options[option.name]) ? 'From ' : ''}{money(unitPrice)}</strong><span>AUD incl. GST</span></> : <strong>Price on request</strong>}
             </div>
             <p className="commerce-detail-description">{product.description || 'Get your team game ready. Choose your options and add this essential to your kit.'}</p>
-            <form onSubmit={submit} className="commerce-product-form">
+            {product.price <= 0 ? <a href="#quote?type=equipment" className="btn btn-dark" onClick={onClose}>Request a price</a> : <form onSubmit={submit} className="commerce-product-form">
               <div className="commerce-option-grid">
                 {product.options.map((option, index) => (
                   <div className="commerce-field" key={option.name}>
@@ -118,7 +118,7 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                   <div><strong>Added to your bag.</strong><div><button type="button" onClick={onClose}>Continue shopping</button><a href="#checkout" onClick={onClose}>Go to checkout</a></div></div>
                 </div>
               )}
-            </form>
+            </form>}
             <div className="commerce-delivery-note"><Truck size={19} aria-hidden="true" /><span>{club?.deliveryNote ?? 'Local pickup or delivery. Choose at checkout.'}</span></div>
             <details className="commerce-accordion" open>
               <summary>Product details<ChevronDown size={17} aria-hidden="true" /></summary>
