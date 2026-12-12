@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clubs, products, sports } from '../data/catalog';
-import { categories, equipmentGroup } from '../data/equipment';
-import { asset, equipmentFor, getProduct, groupsFor, money, productPrice, sportName } from './catalog';
+import { categories, equipmentType } from '../data/equipment';
+import { asset, equipmentFor, getProduct, groupsFor, money, productPrice, sportName, equipmentInSection, searchProducts } from './catalog';
 import type { Product } from '../types';
 
 function requiredProduct(id: string): Product {
@@ -54,11 +54,31 @@ describe('imported equipment range', () => {
     }
   });
 
-  it('sorts catch-all accessories by what they are', () => {
-    expect(equipmentGroup('accessories', 'Batting Cone')).toBe('training-aids');
-    expect(equipmentGroup('accessories', 'Netball Coaches Board')).toBe('coaching');
-    expect(equipmentGroup('accessories', 'Silicone Nose Clips')).toBe('swimming');
-    expect(equipmentGroup('a-new-store-category', 'Anything')).toBe('accessories');
+  it('sorts mixed store categories by what the product is', () => {
+    expect(equipmentType('accessories', 'Netball Coaches Board')).toBe('coaching-boards');
+    expect(equipmentType('accessories', 'Cricket Bat Grips')).toBe('grips');
+    expect(equipmentType('accessories', 'Silicone Nose Clips')).toBe('swimming');
+    expect(equipmentType('volleyball', 'SSA Mesh Carry Bag')).toBe('bags');
+    expect(equipmentType('nets-stands', 'Racquet Stand')).toBe('storage');
+    expect(equipmentType('squash', 'Wilson Hammer Team Orange Squash Racquet')).toBe('bats-racquets');
+    expect(equipmentType('a-new-store-category', 'Anything')).toBe('other');
+  });
+
+  it('gives every category a photo and no more than a handful of leftovers', () => {
+    for (const type of categories) expect(type.image, type.name).toBeTruthy();
+    expect(equipment.filter((item) => item.category === 'other').length).toBeLessThan(6);
+  });
+
+  it('splits the range into departments without losing anything', () => {
+    const total = ['sport', 'fitness', 'play', 'accessories'].reduce((sum, id) => sum + equipmentInSection(id).length, 0);
+    expect(total).toBe(equipment.length);
+    expect(equipmentInSection('afl').every((item) => item.sports?.includes('afl'))).toBe(true);
+  });
+
+  it('finds products by name, type or sport', () => {
+    expect(searchProducts(equipment, 'mesh bibs').map((item) => item.name)).toContain('SSA Sports Mesh Bibs');
+    expect(searchProducts(equipment, 'cricket gloves').length).toBeGreaterThan(0);
+    expect(searchProducts(equipment, 'zzz')).toHaveLength(0);
   });
 });
 

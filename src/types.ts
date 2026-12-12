@@ -49,11 +49,15 @@ export interface Club {
   previewUnavailable?: boolean;
 }
 
+/** The four equipment sections in the main menu. */
+export type Department = 'sport' | 'fitness' | 'play' | 'accessories';
+
+/** A type of equipment, such as "Whistles". */
 export interface Category {
   id: string;
   name: string;
+  department: Department;
   image: string;
-  description: string;
 }
 
 export interface Sport {

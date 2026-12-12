@@ -74,7 +74,7 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
     <section className="section audience-section"><div className="container"><Reveal><div className="section-heading"><div><span className="eyebrow">A PARTNER IN YOUR CORNER</span><h2 className="section-title">Built around your team.</h2></div></div></Reveal><div className="audience-grid">{[
       { icon: School, title: 'Schools & academies', copy: 'The uniforms, PE essentials and equipment to keep every student in the game.', href: '#equipment', label: 'Equip your school' },
       { icon: ShieldCheck, title: 'Clubs & communities', copy: 'From the first team to the youngest supporters. One club, together.', href: '#clubs', label: 'Find your club shop' },
-      { icon: Trophy, title: 'Coaches & teams', copy: 'Better sessions start with the right tools. Make every training night count.', href: '#equipment/all/training-aids', label: 'Build your training kit' },
+      { icon: Trophy, title: 'Coaches & teams', copy: 'Better sessions start with the right tools. Make every training night count.', href: '#equipment/fitness/agility', label: 'Build your training kit' },
     ].map((item, index) => <Reveal key={item.title} delay={index * 70}><a className="audience-card" href={item.href}><item.icon size={31} strokeWidth={1.3} /><h3>{item.title}</h3><p>{item.copy}</p><span>{item.label}<Plus size={18} /></span></a></Reveal>)}</div></div></section>
 
     <div className="partners-section"><div className="container"><span className="eyebrow">A FEW OF THE NAMES IN OUR EQUIPMENT RANGE</span><div className="partner-names"><span>SHERRIN</span><span>KOOKABURRA</span><span>GILBERT</span><span className="partner-burley">Burley</span><span>SUMMIT</span></div></div></div>

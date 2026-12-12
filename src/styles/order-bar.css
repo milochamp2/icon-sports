@@ -1,0 +1,13 @@
+/* Running order total */
+.order-bar{position:sticky;bottom:0;z-index:70;background:#fff;border-top:1px solid #cfd9de;box-shadow:0 -6px 24px #0618240f}
+.order-bar>.container{display:flex;align-items:center;justify-content:flex-end;gap:24px;padding-block:10px}
+.order-bar p{display:flex;align-items:baseline;gap:14px;font-size:15px}
+.order-bar p span{font-variant-numeric:tabular-nums}
+.order-bar .btn{margin:0;min-height:46px;padding-block:10px}
+body:has(.order-bar) .back-to-top{bottom:88px}
+body:has(.order-bar) .commerce-toast{bottom:84px}
+
+@media(max-width:680px){
+  .order-bar>.container{justify-content:space-between;gap:12px}
+  .order-bar p{flex-direction:column;gap:0;font-size:14px;line-height:1.4}
+}

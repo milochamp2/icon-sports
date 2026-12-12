@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Search, X, Shirt, PackageSearch, Plus } from 'lucide-react';
 import { products, clubs } from '../data/catalog';
-import { asset, money, categoryName, getClub, sportName } from '../lib/catalog';
+import { asset, money, categoryName, getClub, searchProducts } from '../lib/catalog';
 import type { Product } from '../types';
 import { Modal } from './Modal';
 
@@ -13,15 +13,15 @@ export function SearchDialog({ open, onClose, onSelect }: { open: boolean; onClo
     if (open) { setQuery(''); const frame = requestAnimationFrame(() => input.current?.focus()); return () => cancelAnimationFrame(frame); }
   }, [open]);
   const terms = search.split(/\s+/).filter(Boolean);
-  const results = search ? products.filter(product => {
-    const text = `${product.name} ${categoryName(product.category)} ${sportName(product.sport)} ${product.club ? getClub(product.club)?.name ?? '' : ''}`.toLowerCase();
-    return terms.every(term => text.includes(term));
-  }).slice(0, 12) : [];
+  const matches = search ? searchProducts(products, search) : [];
+  const results = matches.slice(0, 12);
   const clubResults = search ? clubs.filter(club => terms.every(term => club.name.toLowerCase().includes(term))).slice(0, 4) : [];
-  return <Modal open={open} onClose={onClose} title="Find your next essential" className="search-modal"><div className="search-field"><Search size={23} /><input ref={input} type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products, sports or your club…" aria-label="Search products and clubs" autoComplete="off" />{query && <button className="icon-button" onClick={() => { setQuery(''); input.current?.focus(); }} aria-label="Clear search"><X size={18} /></button>}</div>
+  const equipmentCount = matches.filter(product => !product.club).length;
+  const showAll = () => { onClose(); window.location.hash = `#equipment/all?q=${encodeURIComponent(query.trim())}`; };
+  return <Modal open={open} onClose={onClose} title="Search" className="search-modal"><form className="search-field" onSubmit={event => { event.preventDefault(); if (query.trim()) showAll(); }}><Search size={23} /><input ref={input} type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products, sports or your club…" aria-label="Search products and clubs" autoComplete="off" />{query && <button type="button" className="icon-button" onClick={() => { setQuery(''); input.current?.focus(); }} aria-label="Clear search"><X size={18} /></button>}</form>
     {!search ? <div className="search-suggestions"><span className="eyebrow">POPULAR SEARCHES</span><div>{['Footballs', 'Mesh bibs', 'Coaches board', 'Whistle', 'East Ringwood', 'Altona'].map(term => <button key={term} onClick={() => setQuery(term)}>{term}<Plus size={15} /></button>)}</div><div className="search-explore"><a href="#equipment" onClick={onClose}><PackageSearch size={28} />Explore sports equipment</a><a href="#clubs" onClick={onClose}><Shirt size={28} />Find your club shop</a></div></div> : <div className="search-results" aria-live="polite">
       {clubResults.length > 0 && <div className="search-clubs"><span className="eyebrow">CLUB SHOPS</span>{clubResults.map(club => <a key={club.id} href={club.previewUnavailable ? club.source : `#club/${club.id}`} target={club.previewUnavailable ? '_blank' : undefined} rel="noreferrer" onClick={onClose}><img src={asset(club.logo)} alt="" />{club.name}<Plus size={16} /></a>)}</div>}
-      {results.length > 0 && <><span className="eyebrow">PRODUCTS · {results.length}{results.length === 12 ? '+' : ''}</span><div className="search-product-list">{results.map(product => <button onClick={() => { onClose(); onSelect(product); }} key={product.id}><img src={asset(product.image)} alt="" /><span><small>{product.club ? getClub(product.club)?.shortName : categoryName(product.category)}</small><strong>{product.name}</strong></span><b>{product.price > 0 ? `${product.priceFrom ? 'From ' : ''}${money(product.price)}` : 'Request price'}</b></button>)}</div></>}
+      {results.length > 0 && <><span className="eyebrow">PRODUCTS · {results.length}{results.length === 12 ? '+' : ''}</span><div className="search-product-list">{results.map(product => <button onClick={() => { onClose(); onSelect(product); }} key={product.id}><img src={asset(product.image)} alt="" /><span><small>{product.club ? getClub(product.club)?.shortName : categoryName(product.category)}</small><strong>{product.name}</strong></span><b>{product.price > 0 ? `${product.priceFrom ? 'From ' : ''}${money(product.price)}` : 'Request price'}</b></button>)}</div>{equipmentCount > 0 && <button type="button" className="btn btn-dark search-all" onClick={showAll}>See all {equipmentCount} equipment results</button>}</>}
       {!results.length && !clubResults.length && <div className="search-empty"><PackageSearch size={36} /><h3>Let’s find your game.</h3><p>No matches for “{query}”. Try a sport, product name or club.</p><a href="#quote?type=equipment" onClick={onClose} className="btn btn-dark">Ask our equipment team</a></div>}
     </div>}
   </Modal>;

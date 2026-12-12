@@ -1,21 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, ShoppingBag, Menu, ChevronDown, Phone, Plus, MapPin, X, Grid2X2, LogIn, LogOut, UserRound, ArrowRight } from 'lucide-react';
-import { sports, clubs } from '../data/catalog';
-import { asset, equipmentFor, groupsFor } from '../lib/catalog';
+import { Search, ShoppingBag, Menu, ChevronDown, Phone, Plus, X, LogIn, LogOut, UserRound, ArrowRight } from 'lucide-react';
+import { clubs } from '../data/catalog';
+import { sections, shopSports } from '../data/sections';
+import { asset, equipmentInSection, groupsFor } from '../lib/catalog';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { Modal } from './Modal';
+import '../styles/header.css';
+
+interface MenuLink { name: string; href: string; external?: boolean }
+interface MenuGroup { id: string; name: string; href: string; all: string; links: MenuLink[] }
+
+const menus: MenuGroup[] = [
+  ...sections.map(section => ({
+    id: section.id, name: section.name, href: section.href, all: `Shop all ${section.name.toLowerCase()}`,
+    links: section.id === 'sport'
+      ? shopSports.map(sport => ({ name: sport.name, href: `#equipment/${sport.id}` }))
+      : groupsFor(equipmentInSection(section.id)).map(({ group }) => ({ name: group.name, href: `#equipment/${section.id}/${group.id}` })),
+  })),
+  {
+    id: 'clubs', name: 'Club shops', href: '#clubs', all: 'Find your club',
+    links: clubs.map(club => ({ name: club.shortName, href: club.previewUnavailable ? club.source : `#club/${club.id}`, external: club.previewUnavailable })),
+  },
+];
+
+const otherLinks: MenuLink[] = [
+  { name: 'Custom teamwear', href: '#teamwear' },
+  { name: 'Get a quote', href: '#quote' },
+  { name: 'Contact', href: '#contact' },
+];
+
+function MenuAnchor({ link, onClick }: { link: MenuLink; onClick: () => void }) {
+  return <a href={link.href} onClick={onClick} {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}>{link.name}</a>;
+}
+
+/** Which main menu item the current page belongs to. */
+function activeMenu(route: string): string | undefined {
+  const [page, section] = route.replace(/^#/, '').split('?')[0].split('/');
+  if (page === 'clubs' || page === 'club') return 'clubs';
+  if (page !== 'equipment' || section === 'all') return undefined;
+  return sections.some(item => item.id === section) ? section : 'sport';
+}
 
 export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCart: () => void; route: string }) {
-  const [menu, setMenu] = useState<'equipment' | 'clubs' | null>(null);
-  const [sport, setSport] = useState('afl');
+  const [menu, setMenu] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
-  const [expanded, setExpanded] = useState<'equipment' | 'clubs' | null>('equipment');
-  const [scrolled, setScrolled] = useState(window.scrollY > 20);
-  const { count } = useCart();
-  const { customer, signOut } = useAuth();
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
+  const { count } = useCart();
+  const { customer, signOut } = useAuth();
+  const active = activeMenu(route);
+  const loginHref = route.startsWith('#login') ? '#login' : `#login?next=${encodeURIComponent((route.split('?')[0] || '#home'))}`;
+
   useEffect(() => { setMenu(null); setMobile(false); setAccountOpen(false); }, [route]);
   useEffect(() => {
     if (!accountOpen) return;
@@ -24,28 +61,20 @@ export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCa
     document.addEventListener('keydown', close);
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
   }, [accountOpen]);
-  const loginHref = route.startsWith('#login') ? '#login' : `#login?next=${encodeURIComponent((route.split('?')[0] || '#home'))}`;
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
     const onEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(null); };
-    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('keydown', onEscape);
-    return () => { window.removeEventListener('scroll', onScroll); document.removeEventListener('keydown', onEscape); };
+    return () => document.removeEventListener('keydown', onEscape);
   }, []);
-  const selectedSport = sports.find(item => item.id === sport) ?? sports[0];
-  const sportCategories = groupsFor(equipmentFor(sport)).slice(0, 8);
   const dismiss = () => { setMenu(null); setMobile(false); };
+
   return <>
-    <div className="utility-bar"><div className="container utility-inner"><span>FOR THE LOVE OF THE GAME.</span><a href="#contact"><MapPin size={12} /> Melbourne based. Club focused.</a><a href="tel:0398733511"><Phone size={12} /> 03 9873 3511</a></div></div>
-    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`} onMouseLeave={() => setMenu(null)}>
-      <div className="container header-inner">
+    <header className="site-header">
+      <div className="container header-top">
         <a href="#home" className="brand" aria-label="ICON Sports Melbourne home"><img src={asset('assets/icon-logo.png')} alt="ICON Sports" width="150" height="48" /><span>MELBOURNE</span></a>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <button className={`nav-link ${route.includes('equipment') ? 'active' : ''}`} aria-expanded={menu === 'equipment'} aria-controls="equipment-menu" onClick={() => setMenu(menu === 'equipment' ? null : 'equipment')}>Sports equipment<ChevronDown size={13} /></button>
-          <button className={`nav-link ${route.includes('club') ? 'active' : ''}`} aria-expanded={menu === 'clubs'} aria-controls="clubs-menu" onClick={() => setMenu(menu === 'clubs' ? null : 'clubs')}>Club shops<ChevronDown size={13} /></button>
-          <a href="#teamwear" className={`nav-link ${route.includes('teamwear') ? 'active' : ''}`}>Custom teamwear</a><a href="#contact" className={`nav-link ${route.includes('contact') ? 'active' : ''}`}>Contact</a>
-        </nav>
-        <div className="header-actions"><button className="icon-button" onClick={() => { dismiss(); onSearch(); }} aria-label="Search products and clubs"><Search size={21} /></button>
+        <button type="button" className="header-search" onClick={() => { dismiss(); onSearch(); }}><span>Search products and clubs</span><Search size={20} aria-hidden="true" /></button>
+        <a className="header-phone" href="tel:0398733511"><Phone size={19} aria-hidden="true" /><span><small>Customer service</small>03 9873 3511</span></a>
+        <div className="header-actions">
           {customer ? <>
             <button className="icon-button bag-button" onClick={() => { dismiss(); onCart(); }} aria-label={`Open shopping bag${count ? `, ${count} items` : ''}`}><ShoppingBag size={21} />{count > 0 && <span className="bag-count">{count}</span>}</button>
             <div className="account-menu" ref={accountRef}>
@@ -58,23 +87,29 @@ export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCa
               </div>}
             </div>
           </> : <a href={loginHref} className="btn btn-primary header-login" onClick={dismiss}><LogIn size={17} /><span>Log in</span></a>}
-          <button className="icon-button mobile-toggle" onClick={() => setMobile(true)} aria-label="Open navigation"><Menu size={23} /></button></div>
+          <button className="icon-button mobile-toggle" onClick={() => setMobile(true)} aria-label="Open navigation"><Menu size={23} /></button>
+        </div>
       </div>
-      {menu === 'equipment' && <div className="mega-panel" id="equipment-menu"><div className="container mega-grid">
-        <div className="mega-sports"><span className="eyebrow">FIND YOUR GAME</span>{sports.slice(0, 6).map(item => <a onMouseEnter={() => setSport(item.id)} onFocus={() => setSport(item.id)} onClick={dismiss} className={sport === item.id ? 'selected' : ''} href={`#equipment/${item.id}`} key={item.id}>{item.name}<Plus size={15} /></a>)}<a href="#equipment" onClick={dismiss} className="all-sports"><Grid2X2 size={16} />View all sports</a></div>
-        <div className="mega-categories"><span className="eyebrow">{selectedSport.name.toUpperCase()} ESSENTIALS</span><div>{sportCategories.map(({ group: category }) => <a href={`#equipment/${sport}/${category.id}`} onClick={dismiss} key={category.id}><img src={asset(category.image)} alt="" />{category.name}</a>)}</div></div>
-        <a className="mega-feature" href={`#equipment/${sport}`} onClick={dismiss}><img src={asset(selectedSport.image)} alt={`${selectedSport.name} equipment`} /><div><span className="eyebrow">READY FOR YOUR NEXT SESSION</span><h3>Make it<br />your game.</h3><span className="small-link">Shop {selectedSport.name}</span></div></a>
-      </div></div>}
-      {menu === 'clubs' && <div className="mega-panel" id="clubs-menu"><div className="container club-mega"><div><span className="eyebrow">ONE CLUB. ONE PLACE.</span><h3>Your colours.<br />Your club shop.</h3><p>Find your official kit, choose your fit and wear it with pride.</p><a href="#clubs" className="btn btn-dark" onClick={dismiss}>Find your club</a></div><div className="club-menu-grid">{clubs.map(club => <a key={club.id} href={club.previewUnavailable ? club.source : `#club/${club.id}`} target={club.previewUnavailable ? '_blank' : undefined} rel={club.previewUnavailable ? 'noreferrer' : undefined} onClick={dismiss}><img src={asset(club.logo)} alt="" /><span>{club.shortName}<small>{club.previewUnavailable ? 'Current club store' : `${club.sport} collection`}</small></span><Plus size={16} /></a>)}</div></div></div>}
+      <div className="header-nav"><div className="container">
+        <nav aria-label="Main navigation"><ul>{menus.map(item => <li key={item.id} onPointerEnter={event => { if (event.pointerType === 'mouse') setMenu(item.id); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setMenu(null); }}>
+          <a href={item.href} className={active === item.id ? 'active' : undefined} onClick={dismiss}>{item.name}</a>
+          <button type="button" aria-expanded={menu === item.id} aria-controls={`menu-${item.id}`} aria-label={`${item.name} menu`} onClick={() => setMenu(menu === item.id ? null : item.id)}><ChevronDown size={14} /></button>
+          {menu === item.id && <div className={`header-menu${item.links.length > 8 ? ' is-wide' : ''}`} id={`menu-${item.id}`}>
+            <div>{item.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div>
+            <a className="header-menu-all" href={item.href} onClick={dismiss}>{item.all}</a>
+          </div>}
+        </li>)}</ul></nav>
+        <div className="header-links">{otherLinks.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div>
+      </div></div>
     </header>
-    {menu && <button className="nav-scrim" aria-label="Close navigation menu" onClick={dismiss} />}
-    <Modal open={mobile} onClose={dismiss} title="Find your game" variant="panel" className="mobile-nav-modal">
+    <Modal open={mobile} onClose={dismiss} title="Menu" variant="panel" className="mobile-nav-modal">
       <nav className="mobile-navigation" aria-label="Mobile navigation">
-        <button className="mobile-group" onClick={() => setExpanded(expanded === 'equipment' ? null : 'equipment')} aria-expanded={expanded === 'equipment'}>Sports equipment{expanded === 'equipment' ? <X size={17} /> : <Plus size={17} />}</button>
-        {expanded === 'equipment' && <div className="mobile-subnav"><a href="#equipment" onClick={dismiss}>All sports</a>{sports.slice(0, 8).map(item => <details key={item.id}><summary>{item.name}<ChevronDown size={15} /></summary><div><a onClick={dismiss} href={`#equipment/${item.id}`}>Shop all {item.name}</a>{groupsFor(equipmentFor(item.id)).map(({ group: cat }) => <a onClick={dismiss} key={cat.id} href={`#equipment/${item.id}/${cat.id}`}>{cat.name}</a>)}</div></details>)}</div>}
-        <button className="mobile-group" onClick={() => setExpanded(expanded === 'clubs' ? null : 'clubs')} aria-expanded={expanded === 'clubs'}>Club shops{expanded === 'clubs' ? <X size={17} /> : <Plus size={17} />}</button>
-        {expanded === 'clubs' && <div className="mobile-subnav"><a href="#clubs" onClick={dismiss}>Find your club</a>{clubs.map(club => <a href={club.previewUnavailable ? club.source : `#club/${club.id}`} target={club.previewUnavailable ? '_blank' : undefined} rel="noreferrer" onClick={dismiss} key={club.id}>{club.shortName}</a>)}</div>}
-        <a className="mobile-group" href="#teamwear" onClick={dismiss}>Custom teamwear</a><a className="mobile-group" href="#contact" onClick={dismiss}>Contact our team</a><a className="btn btn-primary" href="#quote" onClick={dismiss}>Get a team quote</a>
+        {menus.map(item => <div key={item.id}>
+          <button className="mobile-group" onClick={() => setExpanded(expanded === item.id ? null : item.id)} aria-expanded={expanded === item.id}>{item.name}{expanded === item.id ? <X size={17} /> : <Plus size={17} />}</button>
+          {expanded === item.id && <div className="mobile-subnav"><a href={item.href} onClick={dismiss}><strong>{item.all}</strong></a>{item.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div>}
+        </div>)}
+        {otherLinks.map(link => <a className="mobile-group" key={link.href} href={link.href} onClick={dismiss}>{link.name}</a>)}
+        <a className="mobile-group" href="tel:0398733511">Call 03 9873 3511<Phone size={17} /></a>
         {customer ? <button className="mobile-group" onClick={() => { dismiss(); signOut(); }}>Log out ({customer.name})<LogOut size={17} /></button> : <a className="mobile-group" href={loginHref} onClick={dismiss}>Log in or register<LogIn size={17} /></a>}
       </nav>
     </Modal>

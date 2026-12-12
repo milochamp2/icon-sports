@@ -48,7 +48,7 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
           <div className="commerce-detail-visual">
             {product.badge && <span className="commerce-detail-badge">{product.badge}</span>}
             <img src={asset(product.image)} alt={product.name} />
-            <p>Part of the ICON Sports collection</p>
+            {club && <p>Part of the ICON Sports collection</p>}
           </div>
           <div className="commerce-detail-copy">
             <span className="eyebrow">{club ? club.shortName + ' · Club collection' : sportName(product.sport) + ' · ' + categoryName(product.category)}</span>
@@ -56,7 +56,7 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
             <div className="commerce-detail-price" aria-live="polite">
               {product.price > 0 ? <><strong>{product.priceFrom && product.options.some(option => !options[option.name]) ? 'From ' : ''}{money(unitPrice)}</strong><span>AUD incl. GST</span></> : <strong>Price on request</strong>}
             </div>
-            <p className="commerce-detail-description">{product.description || 'Get your team game ready. Choose your options and add this essential to your kit.'}</p>
+            {(club || product.description) && <p className="commerce-detail-description">{product.description || 'Get your team game ready. Choose your options and add this essential to your kit.'}</p>}
             {product.price <= 0 ? <a href="#quote?type=equipment" className="btn btn-dark" onClick={onClose}>Request a price</a> : <form onSubmit={submit} className="commerce-product-form">
               <div className="commerce-option-grid">
                 {product.options.map((option, index) => (
@@ -119,20 +119,20 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                 </div>
               )}
             </form>}
-            <div className="commerce-delivery-note"><Truck size={19} aria-hidden="true" /><span>{club?.deliveryNote ?? 'Local pickup or delivery. Choose at checkout.'}</span></div>
-            <details className="commerce-accordion" open>
-              <summary>Product details<ChevronDown size={17} aria-hidden="true" /></summary>
-              <ul>{(product.details.length ? product.details : ['Selected from the ICON Sports range.', 'Choose the available options to build your order.']).map(detail => <li key={detail}>{detail}</li>)}</ul>
-            </details>
-            <details className="commerce-accordion">
-              <summary>{product.club ? 'Sizing & personalisation' : 'Delivery & team orders'}<ChevronDown size={17} aria-hidden="true" /></summary>
-              {product.club ? (
+            {club && <>
+              <div className="commerce-delivery-note"><Truck size={19} aria-hidden="true" /><span>{club.deliveryNote}</span></div>
+              <details className="commerce-accordion" open>
+                <summary>Product details<ChevronDown size={17} aria-hidden="true" /></summary>
+                <ul>{(product.details.length ? product.details : ['Selected from the ICON Sports range.', 'Choose the available options to build your order.']).map(detail => <li key={detail}>{detail}</li>)}</ul>
+              </details>
+              <details className="commerce-accordion">
+                <summary>Sizing & personalisation<ChevronDown size={17} aria-hidden="true" /></summary>
                 <div>
                   <p>Check your garment size before ordering. Personalisation is applied exactly as entered.</p>
-                  {product.club === 'east-ringwood' ? <a className="commerce-inline-link" href={asset('assets/product-59014.png')} target="_blank" rel="noreferrer"><Ruler size={17} />View East Ringwood size guide</a> : <a className="commerce-inline-link" href="mailto:michael@icon-sports.com.au">Ask Michael about sizing</a>}
+                  {club.id === 'east-ringwood' ? <a className="commerce-inline-link" href={asset('assets/product-59014.png')} target="_blank" rel="noreferrer"><Ruler size={17} />View East Ringwood size guide</a> : <a className="commerce-inline-link" href="mailto:michael@icon-sports.com.au">Ask Michael about sizing</a>}
                 </div>
-              ) : <p>Ordering for the whole team or need bulky equipment? Ask Andy for a tailored quote at <a href="mailto:andy@ssa-sports.com.au">andy@ssa-sports.com.au</a>.</p>}
-            </details>
+              </details>
+            </>}
             <p className="commerce-preview-caption">Store preview. Pricing, availability and delivery to be confirmed before live ordering.</p>
           </div>
         </div>

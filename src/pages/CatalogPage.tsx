@@ -1,15 +1,20 @@
 import { useMemo, useState } from 'react';
-import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
-import { categories, sports } from '../data/catalog';
-import { asset, equipmentFor, getSport, groupsFor } from '../lib/catalog';
+import { ChevronDown, LayoutGrid, List } from 'lucide-react';
+import { categories } from '../data/catalog';
+import { sections, shopSports, sportPhoto, zoomFor } from '../data/sections';
+import { asset, equipmentInSection, getSport, groupsFor, searchProducts } from '../lib/catalog';
 import type { Product } from '../types';
 import { EquipmentItem } from '../components/EquipmentItem';
+import { TileRow } from '../components/TileRow';
+import type { Tile } from '../components/TileRow';
 import '../styles/catalog.css';
 import '../styles/shop.css';
 
 export interface CatalogPageProps {
-  sport?: string;
+  /** A department ("accessories"), a sport ("afl") or "all". */
+  section?: string;
   category?: string;
+  query?: string;
   onSelect: (product: Product) => void;
 }
 
@@ -18,95 +23,106 @@ type View = 'grid' | 'list';
 
 const PAGE_SIZE = 24;
 const VIEW_KEY = 'icon-equipment-view';
-const equipmentSports = sports.filter(sport => equipmentFor(sport.id).length > 0);
 
 function savedView(): View {
   try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
 }
 
-function Directory() {
-  return <div className="shop container">
-    <nav className="catalog-breadcrumb" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><span aria-current="page">Equipment</span></nav>
-    <header className="shop-directory-head">
-      <div><h1>Sports equipment</h1><p>{equipmentFor().length} products for schools and clubs.</p></div>
-      <a href="#equipment/all" className="btn btn-dark">Shop all equipment</a>
-    </header>
-    <section aria-labelledby="by-category">
-      <h2 id="by-category">Shop by category</h2>
-      <div className="shop-tiles">{groupsFor(equipmentFor()).map(({ group, count }) => <a className="shop-tile" key={group.id} href={`#equipment/all/${group.id}`}>
-        <span className="shop-tile-image"><img src={asset(group.image)} alt="" loading="lazy" /></span><strong>{group.name}</strong><small>{count} products</small>
-      </a>)}</div>
-    </section>
-    <section aria-labelledby="by-sport">
-      <h2 id="by-sport">Shop by sport</h2>
-      <div className="shop-tiles shop-tiles-sport">{equipmentSports.map(sport => <a className="shop-tile" key={sport.id} href={`#equipment/${sport.id}`}>
-        <span className="shop-tile-image"><img src={asset(sport.image)} alt="" loading="lazy" /></span><strong>{sport.name}</strong><small>{equipmentFor(sport.id).length} products</small>
-      </a>)}</div>
-    </section>
-  </div>;
+function Banner({ title, photos }: { title: string; photos: string[] }) {
+  return <header className={`shop-banner${photos.length < 2 ? ' is-short' : ''}`}>
+    {photos.length > 0 && <div className="shop-banner-photos" aria-hidden="true">{photos.map(photo => <span key={photo}><img src={asset(photo)} alt="" style={{ transform: `scale(${zoomFor(photo)})` }} /></span>)}</div>}
+    <h1>{title}</h1>
+  </header>;
 }
 
-export function CatalogPage({ sport, category, onSelect }: CatalogPageProps) {
-  const [query, setQuery] = useState('');
+/** "Sport" is browsed by sport, "all" by section, and everything else by type of equipment. */
+function tilesFor(section: string, products: Product[]): Tile[] {
+  if (section === 'sport') return shopSports.map(sport => {
+    const { image, scene } = sportPhoto(sport.id);
+    return { name: sport.name, href: `#equipment/${sport.id}`, image, scene, zoom: scene ? zoomFor(image) : undefined };
+  });
+  if (section === 'all') return sections.map(item => ({ name: item.name, href: item.href, image: item.banner[0], scene: true, zoom: zoomFor(item.banner[0]) }));
+  return groupsFor(products).map(({ group }) => {
+    // Within a sport, show that sport's own gear: cricket "Balls" should not be a football.
+    const photos = products.filter(item => item.category === group.id && item.image).map(item => item.image);
+    return { name: group.name, href: `#equipment/${section}/${group.id}`, image: photos.includes(group.image) ? group.image : photos[0] ?? group.image };
+  });
+}
+
+export function CatalogPage({ section = 'sport', category, query = '', onSelect }: CatalogPageProps) {
   const [sort, setSort] = useState<SortOrder>('name');
   const [view, setView] = useState<View>(savedView);
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
-  const inSport = useMemo(() => equipmentFor(sport), [sport]);
+  const department = sections.find(item => item.id === section);
+  const type = categories.find(item => item.id === category);
+  const sectionName = department?.name ?? getSport(section)?.name ?? 'All equipment';
+  const sectionHref = department?.href ?? `#equipment/${section}`;
+  const isSearch = query.trim() !== '';
+  const isLanding = !type && !isSearch;
+
+  const inSection = useMemo(() => equipmentInSection(section), [section]);
+  const tiles = useMemo(() => tilesFor(section, inSection), [section, inSection]);
   const results = useMemo(() => {
-    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const matches = inSport.filter(item => (!category || item.category === category)
-      && words.every(word => `${item.name} ${item.description}`.toLowerCase().includes(word)));
+    const matches = searchProducts(inSection.filter(item => !type || item.category === type.id), query);
     // Products priced on request sort last in both directions.
     if (sort === 'price-low') matches.sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
     else if (sort === 'price-high') matches.sort((a, b) => b.price - a.price);
+    // Names such as "11.5" Glove" go after the ones that start with a word.
+    else matches.sort((a, b) => Number(/^\W*\d/.test(a.name)) - Number(/^\W*\d/.test(b.name)) || a.name.localeCompare(b.name, 'en', { numeric: true }));
     return matches;
-  }, [inSport, category, query, sort]);
+  }, [inSection, type, query, sort]);
 
-  if (!sport) return <Directory />;
-
-  const sportName = sport === 'all' ? 'All equipment' : getSport(sport)?.name ?? 'Equipment';
-  const group = categories.find(item => item.id === category);
-  const title = group ? (sport === 'all' ? group.name : `${sportName} ${group.name.toLowerCase()}`) : sportName;
+  const sport = sportPhoto(section);
+  const photos = department?.banner ?? (section === 'all' ? sections[0].banner : sport.scene ? [sport.image] : []);
+  const typeTitle = type && (department || section === 'all' ? type.name : `${sectionName} ${type.name.toLowerCase()}`);
+  const title = isSearch ? `Results for “${query.trim()}”` : typeTitle ?? sectionName;
+  const listHeading = section === 'sport' ? 'Sports' : 'Categories';
   const chooseView = (next: View) => { setView(next); try { localStorage.setItem(VIEW_KEY, next); } catch { /* The choice still applies to this page. */ } };
 
-  return <div className="shop container">
-    <nav className="catalog-breadcrumb" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#equipment">Equipment</a><span aria-hidden="true">/</span>{group
-      ? <><a href={`#equipment/${sport}`}>{sportName}</a><span aria-hidden="true">/</span><span aria-current="page">{group.name}</span></>
-      : <span aria-current="page">{sportName}</span>}</nav>
-    <header className="shop-head"><h1>{title}</h1>{group && <p>{group.description}</p>}</header>
+  return <div className="shop">
+    {isLanding && <Banner title={title} photos={photos} />}
+    <div className="container">
+      {!isLanding && <>
+        <nav className="catalog-breadcrumb" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href={sectionHref}>{sectionName}</a><span aria-hidden="true">/</span><span aria-current="page">{isSearch ? 'Search' : type?.name}</span></nav>
+        <h1 className="shop-title">{title}</h1>
+      </>}
+      {isLanding && tiles.length > 3 && <section aria-labelledby="shop-by">
+        <h2 className="shop-rule" id="shop-by">{section === 'sport' ? 'Shop by sport' : 'Shop by category'}</h2>
+        <TileRow tiles={tiles} label={listHeading.toLowerCase()} />
+      </section>}
 
-    <div className="shop-layout">
-      <aside className={`shop-filters${filtersOpen ? ' is-open' : ''}`} id="shop-filters" aria-label="Filter equipment">
-        <h2>Category</h2>
-        <ul>
-          <li><a href={`#equipment/${sport}`} aria-current={!category ? 'true' : undefined}>All categories<span>{inSport.length}</span></a></li>
-          {groupsFor(inSport).map(({ group: item, count }) => <li key={item.id}><a href={`#equipment/${sport}/${item.id}`} aria-current={category === item.id ? 'true' : undefined}>{item.name}<span>{count}</span></a></li>)}
-        </ul>
-        <h2>Sport</h2>
-        <ul>
-          <li><a href="#equipment/all" aria-current={sport === 'all' ? 'true' : undefined}>All sports<span>{equipmentFor().length}</span></a></li>
-          {equipmentSports.map(item => <li key={item.id}><a href={`#equipment/${item.id}`} aria-current={sport === item.id ? 'true' : undefined}>{item.name}<span>{equipmentFor(item.id).length}</span></a></li>)}
-        </ul>
-      </aside>
+      <section aria-label={`${title} products`}>
+        {isLanding && <h2 className="shop-rule">{section === 'all' ? 'Shop all equipment' : `Shop all ${sectionName}`}</h2>}
+        <div className="shop-layout">
+          <div>
+            <button type="button" className="shop-categories-toggle" aria-expanded={categoriesOpen} aria-controls="shop-categories" onClick={() => setCategoriesOpen(open => !open)}>{listHeading}<ChevronDown size={16} aria-hidden="true" /></button>
+            <nav className={`shop-categories${categoriesOpen ? ' is-open' : ''}`} id="shop-categories" aria-label={listHeading}>
+              <h3>{listHeading}</h3>
+              <ul>
+                {!isLanding && <li><a href={sectionHref}>{section === 'all' ? sectionName : `All ${sectionName}`}</a></li>}
+                {tiles.map(tile => <li key={tile.href}><a href={tile.href} aria-current={type && tile.href.endsWith(`/${type.id}`) ? 'true' : undefined}>{tile.name}</a></li>)}
+              </ul>
+            </nav>
+          </div>
 
-      <section className="shop-results" aria-label={title}>
-        <div className="shop-toolbar">
-          <label className="shop-search"><Search size={17} aria-hidden="true" /><span className="catalog-sr-only">Search {title}</span><input type="search" value={query} onChange={event => { setQuery(event.target.value); setLimit(PAGE_SIZE); }} placeholder="Search this list" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={16} /></button>}</label>
-          <button type="button" className="shop-filter-toggle" aria-expanded={filtersOpen} aria-controls="shop-filters" onClick={() => setFiltersOpen(open => !open)}><SlidersHorizontal size={16} aria-hidden="true" />Filters</button>
-          <label className="shop-sort"><span className="catalog-sr-only">Sort products</span><select value={sort} onChange={event => setSort(event.target.value as SortOrder)}><option value="name">Name A–Z</option><option value="price-low">Price low to high</option><option value="price-high">Price high to low</option></select></label>
-          <div className="shop-view" role="group" aria-label="Layout">
-            <button type="button" aria-pressed={view === 'grid'} onClick={() => chooseView('grid')}><LayoutGrid size={16} aria-hidden="true" />Browse</button>
-            <button type="button" aria-pressed={view === 'list'} onClick={() => chooseView('list')}><List size={16} aria-hidden="true" />Quick order</button>
+          <div>
+            <div className="shop-toolbar">
+              <p role="status">{results.length} {results.length === 1 ? 'product' : 'products'}</p>
+              <div className="shop-view" role="group" aria-label="View as">
+                <button type="button" aria-pressed={view === 'grid'} onClick={() => chooseView('grid')}><LayoutGrid size={16} aria-hidden="true" />Photos</button>
+                <button type="button" aria-pressed={view === 'list'} onClick={() => chooseView('list')}><List size={17} aria-hidden="true" />Quick order</button>
+              </div>
+              <label className="shop-sort"><span>Sort by</span><select aria-label="Sort by" value={sort} onChange={event => setSort(event.target.value as SortOrder)}><option value="name">Name A–Z</option><option value="price-low">Price, low to high</option><option value="price-high">Price, high to low</option></select></label>
+            </div>
+
+            {results.length > 0
+              ? <div className={view === 'grid' ? 'shop-grid' : 'shop-list'}>{results.slice(0, limit).map(item => <EquipmentItem key={item.id} product={item} view={view} onSelect={onSelect} />)}</div>
+              : <div className="shop-empty"><h3>No products found</h3><p>{isSearch ? 'Check the spelling or try a shorter word, such as “bibs”.' : 'There are no products here yet.'}</p><a href="#equipment/all" className="btn btn-outline">See all equipment</a></div>}
+            {results.length > limit && <div className="shop-more"><p>Showing {limit} of {results.length}</p><button type="button" className="btn btn-outline" onClick={() => setLimit(count => count + PAGE_SIZE)}>Show more</button></div>}
           </div>
         </div>
-        <p className="shop-count" role="status">{results.length} {results.length === 1 ? 'product' : 'products'}</p>
-
-        {results.length > 0
-          ? <div className={view === 'grid' ? 'shop-grid' : 'shop-list'}>{results.slice(0, limit).map(item => <EquipmentItem key={item.id} product={item} view={view} onSelect={onSelect} />)}</div>
-          : <div className="shop-empty"><h2>No products found</h2><p>{query ? `Nothing here matches “${query}”. Try another word, or search all equipment.` : 'There are no products in this category yet.'}</p><div>{query && <button type="button" className="btn btn-dark" onClick={() => setQuery('')}>Clear search</button>}<a href="#equipment/all" className="btn btn-outline">All equipment</a></div></div>}
-        {results.length > limit && <div className="shop-more"><p>Showing {limit} of {results.length}</p><button type="button" className="btn btn-outline" onClick={() => setLimit(count => count + PAGE_SIZE)}>Show more</button></div>}
       </section>
     </div>
   </div>;

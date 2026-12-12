@@ -45,6 +45,21 @@ export function equipmentFor(sport?: string): Product[] {
   return products.filter((product) => !product.club && (!sport || sport === 'all' || product.sports?.includes(sport)));
 }
 
+/** Equipment in one section: a department ("accessories"), a sport ("afl") or "all". */
+export function equipmentInSection(section: string): Product[] {
+  const types = new Set(categories.filter((type) => type.department === section).map((type) => type.id));
+  return types.size ? equipmentFor().filter((product) => types.has(product.category)) : equipmentFor(section);
+}
+
+/** Products where every word appears in the name, type, sport or club. */
+export function searchProducts(items: Product[], query: string): Product[] {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return items.filter((item) => {
+    const text = [item.name, categoryName(item.category), ...(item.sports ?? [item.sport]).map(sportName), item.club ? getClub(item.club)?.name ?? '' : ''].join(' ').toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+}
+
 /** Categories that contain at least one of these products, with how many. */
 export function groupsFor(items: Product[]): { group: Category; count: number }[] {
   return categories

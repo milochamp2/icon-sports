@@ -116,5 +116,4 @@
   .sf-bottom{flex-direction:column;align-items:flex-start;gap:12px}
   .sf-gst{margin-left:0}
 }
-@media(max-width:420px){.header-login span{display:none}.btn.header-login{padding:10px 11px}}
 @media(prefers-reduced-motion:reduce){.account-popover{animation:none}.social-links a,.account-submit svg{transition:none}}

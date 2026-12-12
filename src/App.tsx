@@ -78,7 +78,7 @@ export default function App() {
   let page: ReactNode;
   switch (route || 'home') {
     case 'home': page = <HomePage onSelect={openProduct} motionPaused={motionPaused} onMotionToggle={() => setMotionPaused(value => !value)} />; break;
-    case 'equipment': page = <CatalogPage key={`${slug}-${category}`} sport={slug} category={category} onSelect={openProduct} />; break;
+    case 'equipment': page = <CatalogPage key={hash} section={slug || undefined} category={category} query={params.get('q') ?? ''} onSelect={openProduct} />; break;
     case 'clubs': page = <ClubsPage />; break;
     case 'club': page = <ClubPage key={slug} clubId={slug ?? ''} onSelect={openProduct} />; break;
     case 'teamwear': page = <TeamwearPage />; break;
@@ -86,7 +86,7 @@ export default function App() {
     case 'contact': page = <ContactPage />; break;
     case 'checkout': page = <CheckoutPage />; break;
     case 'login': page = <LoginPage key={hash} next={params.get('next') ?? undefined} />; break;
-    case 'product': page = routedProduct ? (routedProduct.club ? <ClubPage clubId={routedProduct.club} onSelect={openProduct} /> : <CatalogPage sport={routedProduct.sport} onSelect={openProduct} />) : null; break;
+    case 'product': page = routedProduct ? (routedProduct.club ? <ClubPage clubId={routedProduct.club} onSelect={openProduct} /> : <CatalogPage section={routedProduct.sport} onSelect={openProduct} />) : null; break;
     default: page = null;
   }
   if (!page) page = <section className="section empty-route container"><PackageSearch size={42} /><span className="eyebrow">LET’S GET YOU BACK IN THE GAME</span><h1 className="section-title">A fresh starting point.</h1><p>We couldn’t find that page. Your next team essential is waiting in the shop.</p><a href="#equipment" className="btn btn-dark">Explore equipment</a></section>;

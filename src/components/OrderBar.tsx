@@ -1,5 +1,6 @@
 import { useCart } from '../context/CartContext';
 import { money } from '../lib/catalog';
+import '../styles/order-bar.css';
 
 /** Running order total while shopping. Shown to guests too, so nobody loses sight of their order. */
 export function OrderBar({ onReview }: { onReview: () => void }) {
