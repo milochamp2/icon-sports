@@ -32,6 +32,10 @@ html{scroll-padding-top:136px}
 .header-menu>div{padding:0 22px 12px}
 .header-menu.is-wide{width:460px}
 .header-menu.is-wide>div{columns:2;column-gap:26px}
+.header-nav>.container{position:relative}
+.header-nav li.has-full-menu{position:static}
+.header-menu.is-full{width:min(1000px,100%)}
+.header-menu.is-full>div{columns:4;column-gap:26px}
 .header-menu a{display:block;padding:7px 0;font-size:14px;line-height:1.4;break-inside:avoid}
 .header-menu a:hover{color:#007d9f}
 .header-menu .header-menu-all{padding:13px 22px;border-top:1px solid var(--line);font-weight:700}

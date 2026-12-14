@@ -38,7 +38,7 @@ const types: EquipmentType[] = [
   { id: 'bibs', name: 'Bibs', department: 'accessories', cover: 'SSA Sports Mesh Bibs', from: ['bibs', 'mesh-bibs'] },
   { id: 'ball-inflation', name: 'Ball inflation', department: 'accessories', cover: 'Double Action Pump', from: ['pumps-inflation'], match: /\bpump\b|inflation needle|air compressor/i },
   { id: 'drink-bottles', name: 'Drink bottles', department: 'accessories', cover: 'Drink Bottle Carrier-3 Sizes', from: ['drink-bottles-holders'], match: /bottle/i },
-  { id: 'first-aid', name: 'First aid', department: 'accessories', cover: 'Sports Action Fiirst Aid Kit', from: ['tape-first-aid'], match: /first aid/i },
+  { id: 'first-aid', name: 'First aid', department: 'accessories', cover: 'Sports Action First Aid Kit', from: ['tape-first-aid'], match: /first aid/i },
   { id: 'starting-equipment', name: 'Starting equipment', department: 'accessories', cover: 'Starter Block School-Junior', match: /start(er|ing) block|gas horn|siren|megaphone/i },
   { id: 'timers-scoring', name: 'Timers & scoring', department: 'accessories', cover: 'Basic Stopwatch A1000', from: ['stopwatch-timers'], match: /timer|counter|score|stopwatch/i },
   { id: 'umpiring', name: 'Umpiring', department: 'accessories', cover: 'AFL Goal Umpire Flags with Grip', match: /umpire|referee|linesman/i },
@@ -52,7 +52,7 @@ const types: EquipmentType[] = [
   { id: 'rebounders', name: 'Rebounders & targets', department: 'fitness', match: /rebounder|trampoline|target(?! man)/i },
   { id: 'mats', name: 'Mats', department: 'fitness', cover: 'Ringmaster Yoga Mat', from: ['mats'], match: /\bmats?\b/i },
   { id: 'gymnastics', name: 'Gymnastics', department: 'fitness', match: /beatboard|foam vault|foam beam|gym clubs/i },
-  { id: 'strength', name: 'Strength & weights', department: 'fitness', cover: 'Rubber Hex Dumbells', from: ['weights'], match: /aqua dumbell|dumbell|kettle|medicine ball|resistance bands|battle rope|skipping rope|focus pads/i },
+  { id: 'strength', name: 'Strength & weights', department: 'fitness', cover: 'Rubber Hex Dumbbells', from: ['weights'], match: /aqua dumbell|dumbell|kettle|medicine ball|resistance bands|battle rope|skipping rope|focus pads/i },
   { id: 'recovery', name: 'Recovery & balance', department: 'fitness', from: ['yoga-recovery'], match: /foam roller(?! exercise)|gym ball/i },
   { id: 'fitness-testing', name: 'Fitness testing', department: 'fitness', cover: 'Sit N Reach', from: ['fitness-physiology-testing'], match: /dynamometer|body fat|performance tracker/i },
   { id: 'exercise-charts', name: 'Exercise charts', department: 'fitness', from: ['exercise-fitness'] },
@@ -96,6 +96,15 @@ const corrections: Record<string, string> = {
   '20 Litre Bucket Only': 'storage',
 };
 
+// Spelling mistakes in the store's product names.
+const spelling: [RegExp, string][] = [
+  [/Fiirst/g, 'First'], [/Tappered/g, 'Tapered'], [/Laynard/g, 'Lanyard'], [/Synthtic/g, 'Synthetic'], [/Dumbell/g, 'Dumbbell'], [/Offical/g, 'Official'],
+  [/Maniquin/g, 'Mannequin'], [/Bowenet/g, 'Bownet'], [/Portbale/g, 'Portable'], [/Kookaburraa/g, 'Kookaburra'], [/Mikassa/g, 'Mikasa'], [/Criket/g, 'Cricket'],
+  [/Uion/g, 'Union'], [/Hndball/g, 'Handball'], [/Modifield/g, 'Modified'], [/Phamtom/g, 'Phantom'], [/Tacle/g, 'Tackle'], [/Vollyball/g, 'Volleyball'],
+  [/Womans/g, 'Women’s'], [/Carry Creates/g, 'Carry Crates'], [/Aerobi /g, 'Aerobie '],
+];
+const correctName = (name: string) => spelling.reduce((text, [wrong, right]) => text.replace(wrong, right), name);
+
 /** Which type a store product is. Anything unrecognised is listed under "More accessories". */
 export function equipmentType(storeCategory: string, name: string): string {
   return corrections[name]
@@ -106,7 +115,7 @@ export function equipmentType(storeCategory: string, name: string): string {
 
 export const equipment: Product[] = (rows as EquipmentRow[]).map(row => ({
   id: row.id,
-  name: row.name,
+  name: correctName(row.name),
   price: row.price,
   category: equipmentType(row.category, row.name),
   sport: row.sports[0],

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Search, ShoppingBag, Menu, ChevronDown, Phone, Plus, X, LogIn, LogOut, UserRound, ArrowRight } from 'lucide-react';
 import { clubs } from '../data/catalog';
 import { sections, shopSports } from '../data/sections';
-import { asset, equipmentInSection, groupsFor } from '../lib/catalog';
+import { asset, equipmentInSection, groupsFor, sportName } from '../lib/catalog';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { Modal } from './Modal';
@@ -20,7 +20,7 @@ const menus: MenuGroup[] = [
   })),
   {
     id: 'clubs', name: 'Club shops', href: '#clubs', all: 'Find your club',
-    links: clubs.map(club => ({ name: club.shortName, href: club.previewUnavailable ? club.source : `#club/${club.id}`, external: club.previewUnavailable })),
+    links: clubs.map(club => ({ name: club.sport === 'afl' ? club.shortName : `${club.shortName} ${sportName(club.sport)}`, href: club.previewUnavailable ? club.source : `#club/${club.id}`, external: club.previewUnavailable })),
   },
 ];
 
@@ -91,10 +91,10 @@ export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCa
         </div>
       </div>
       <div className="header-nav"><div className="container">
-        <nav aria-label="Main navigation"><ul>{menus.map(item => <li key={item.id} onPointerEnter={event => { if (event.pointerType === 'mouse') setMenu(item.id); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setMenu(null); }}>
+        <nav aria-label="Main navigation"><ul>{menus.map(item => <li key={item.id} className={item.links.length > 24 ? 'has-full-menu' : undefined} onPointerEnter={event => { if (event.pointerType === 'mouse') setMenu(item.id); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setMenu(null); }}>
           <a href={item.href} className={active === item.id ? 'active' : undefined} onClick={dismiss}>{item.name}</a>
           <button type="button" aria-expanded={menu === item.id} aria-controls={`menu-${item.id}`} aria-label={`${item.name} menu`} onClick={() => setMenu(menu === item.id ? null : item.id)}><ChevronDown size={14} /></button>
-          {menu === item.id && <div className={`header-menu${item.links.length > 8 ? ' is-wide' : ''}`} id={`menu-${item.id}`}>
+          {menu === item.id && <div className={`header-menu${item.links.length > 24 ? ' is-full' : item.links.length > 8 ? ' is-wide' : ''}`} id={`menu-${item.id}`}>
             <div>{item.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div>
             <a className="header-menu-all" href={item.href} onClick={dismiss}>{item.all}</a>
           </div>}

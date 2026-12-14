@@ -8,16 +8,19 @@
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --config vite.api.config.ts",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "import:equipment": "node scripts/import-equipment.mjs"
+    "import:equipment": "node scripts/import-equipment.mjs && npm run import:photos",
+    "import:clubs": "node scripts/import-clubs.mjs && npm run import:photos",
+    "import:photos": "node scripts/import-photos.mjs"
   },
   "dependencies": {
     "lucide-react": "1.89.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "stripe": "23.3.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

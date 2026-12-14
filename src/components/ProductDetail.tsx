@@ -133,7 +133,6 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                 </div>
               </details>
             </>}
-            <p className="commerce-preview-caption">Store preview. Pricing, availability and delivery to be confirmed before live ordering.</p>
           </div>
         </div>
       )}

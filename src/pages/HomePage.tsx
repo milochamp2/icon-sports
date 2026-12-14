@@ -1,6 +1,9 @@
 import { Asterisk, ChevronDown, Plus, Palette, Truck, Headphones, ShieldCheck, Shirt, Trophy, School, Sparkles, Layers3 } from 'lucide-react';
 import type { Product } from '../types';
 import { clubs, products, sports } from '../data/catalog';
+import { TileRow } from '../components/TileRow';
+import '../styles/shop.css';
+import '../styles/clubs.css';
 import { asset } from '../lib/catalog';
 import { ProductCard } from '../components/ProductCard';
 import { Marquee, Reveal, useReducedMotion } from '../components/Motion';
@@ -15,7 +18,8 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
   const reducedMotion = useReducedMotion();
   const featuredNames = ['SSA Leather Football', 'SSA Sports Mesh Bibs', 'AFL Coaches Board', 'Traffic Cone Pole Set'];
   const featured = featuredNames.map(name => products.find(product => !product.club && product.name.includes(name))).filter((product): product is Product => !!product);
-  const collection = clubs.filter(club => !club.previewUnavailable);
+  const collection = ['east-ringwood-fc', 'beaconsfield-fc'].map(id => clubs.find(club => club.id === id)).filter(club => club !== undefined);
+  const footballTiles = clubs.filter(club => club.sport === 'afl').map(club => ({ name: club.shortName, href: `#club/${club.id}`, image: club.logo }));
   const goToSports = () => document.getElementById('shop-by-sport')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
   return <>
     <section className="home-hero" aria-labelledby="hero-title">
@@ -52,18 +56,17 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
     </div></section>
 
     <section className="home-clubs"><div className="container">
-      <Reveal><div className="section-heading"><div><span className="eyebrow">WEAR IT WITH PRIDE</span><h2 className="section-title">Your club.<br /><span className="outline-heading">Your own shop.</span></h2></div><div className="heading-aside"><p>Your club colours. Your official gear.<br />A home for the whole team.</p><a href="#clubs" className="btn btn-outline-light">Find your club</a></div></div></Reveal>
+      <Reveal><div className="section-heading"><div><span className="eyebrow">FOOTBALL CLUB SHOPS</span><h2 className="section-title">Your club.<br /><span className="outline-heading">Your own shop.</span></h2></div><div className="heading-aside"><p>Your club colours. Your official gear.<br />A home for the whole team.</p><a href="#clubs" className="btn btn-outline-light">Find your club</a></div></div></Reveal>
       <div className="club-story-grid">{collection.map((club, index) => {
-        const isEast = club.id === 'east-ringwood';
-        const garment = products.find(product => product.club === club.id && (isEast ? product.name === 'Junior Warm Up Top' : product.name.toLowerCase().includes('colour block')) ) ?? products.find(product => product.club === club.id);
-        return <Reveal key={club.id} delay={index * 100}><a href={`#club/${club.id}`} className={`club-story ${isEast ? 'club-story-east' : 'club-story-altona'}`}>
+        const garment = products.find(product => product.club === club.id && /warm-up top|hoodie/i.test(product.name));
+        return <Reveal key={club.id} delay={index * 100}><a href={`#club/${club.id}`} className="club-story" style={{ background: club.color }}>
           <div className="club-story-top"><img className="club-story-crest" src={asset(club.logo)} alt={`${club.shortName} crest`} /><span className="club-story-label">OFFICIAL CLUB COLLECTION</span></div>
           <div className="club-story-garment">{garment && <img src={asset(garment.image)} alt={`${club.shortName} teamwear`} loading="lazy" />}</div>
-          <span className="club-watermark" aria-hidden="true">{isEast ? 'ROOS' : 'ROOSTERS'}</span>
-          <div className="club-story-bottom"><div><span className="eyebrow">{club.sport}</span><h3>{club.shortName}</h3></div><span className="club-shop-link">Shop your club<Plus size={18} /></span></div>
+          <span className="club-watermark" aria-hidden="true">{club.shortName.split(' ')[0].toUpperCase()}</span>
+          <div className="club-story-bottom"><div><span className="eyebrow">{club.type}</span><h3>{club.shortName}</h3></div><span className="club-shop-link">Shop your club<Plus size={18} /></span></div>
         </a></Reveal>;
       })}</div>
-      <p className="club-section-note"><Shirt size={15} /> Choose your fit. Add your name. Represent your team.</p>
+      <div className="home-crests"><TileRow tiles={footballTiles} label="football clubs" /></div>
     </div></section>
 
     <section className="section custom-section"><div className="container custom-grid">
@@ -79,7 +82,6 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
 
     <div className="partners-section"><div className="container"><span className="eyebrow">A FEW OF THE NAMES IN OUR EQUIPMENT RANGE</span><div className="partner-names"><span>SHERRIN</span><span>KOOKABURRA</span><span>GILBERT</span><span className="partner-burley">Burley</span><span>SUMMIT</span></div></div></div>
     <Marquee dark words={['Your next great season', 'Starts here']} paused={motionPaused} onToggle={onMotionToggle} />
-    <section className="contact-cta"><div className="container contact-cta-inner"><div><span className="eyebrow">LET’S GET YOUR TEAM READY</span><h2>Big ideas?<br />We’re all in.</h2></div><div><p>One club kit or a full equipment order.<br />Talk to a local team that knows sport.</p><div className="button-row"><a href="#quote" className="btn btn-primary">Get a team quote</a><a href="#contact" className="btn btn-outline-light">Meet our team</a></div></div></div></section>
   </>;
 }
 

@@ -1,0 +1,100 @@
+// Reads the public pages of the current ICON store. Shared by the import scripts.
+
+export const STORE = 'https://melbourne.icon-sports.com.au';
+const CONCURRENCY = 3;
+
+const ENTITIES = { amp: '&', quot: '"', apos: "'", nbsp: ' ', lt: '<', gt: '>', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', deg: '°', frac12: '½', reg: '®', trade: '™', times: '×', bull: '•' };
+const decode = text => text
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&([a-z0-9]+);/gi, (match, name) => ENTITIES[name.toLowerCase()] ?? match);
+// The store double-encodes some text (&amp;amp;), so decode twice.
+export const clean = html => decode(decode(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').trim();
+export const withGst = exGst => Math.round(exGst * 110) / 100;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+export async function get(url) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(45000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.text();
+    } catch (error) {
+      if (attempt === 4) throw new Error(`${url}: ${error.message}`);
+      await sleep(attempt * 2000);
+    }
+  }
+}
+
+export async function pool(items, worker) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+    while (queue.length) { await worker(queue.shift()); await sleep(150); }
+  }));
+}
+
+// "KOOKABURRA AFL BALL" -> "Kookaburra AFL Ball"; mixed-case names are left alone.
+const KEEP_UPPER = new Set(['AFL', 'PVC', 'SSA', 'KPI', 'BOA', 'ACME', 'LED', 'EVA', 'PU', 'TPE', 'BBQ', 'NBL', 'FIFA', 'KB', 'HD', 'UV', 'PK', 'XL', 'XXL', 'XS', 'II', 'III', 'GN', 'GM', 'GST', 'GPS', 'ABS', 'PE', 'DVD', 'USB', 'NRL', 'T20', 'JNR/SNR']);
+export function tidyName(raw) {
+  if (/[a-z]{3}/.test(raw)) return raw;
+  return raw.split(' ').map(word => {
+    if (KEEP_UPPER.has(word.replace(/[(),]/g, '')) || /^[^A-Z]*$/.test(word)) return word;
+    if (/\d/.test(word)) return word.replace(/^[A-Z]{3,}(?=[-(])/, part => KEEP_UPPER.has(part) ? part : part[0] + part.slice(1).toLowerCase()).replace(/(\d)(CM|MM|KG|GM|ML|M|G|L|PC|PK)\b/g, (_, n, unit) => n + unit.toLowerCase());
+    if (/^(CM|MM|KG|ML|X|OF|AND|FOR|WITH|THE|TO|IN|ON)$/.test(word)) return word.toLowerCase();
+    return word.toLowerCase().replace(/(^|[-/(&"'])([a-z])/g, (m, lead, c, at) => (lead === "'" && at > 0 ? m : lead + c.toUpperCase()));
+  }).join(' ').replace(/^./, c => c.toUpperCase());
+}
+
+export const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL', '5XL'];
+const tidyValue = label => (/^[a-z]+$/.test(label) || /^[A-Z]{4,}$/.test(label)) && !SIZE_ORDER.includes(label) ? label[0].toUpperCase() + label.slice(1).toLowerCase() : label.replace(/^size\s*(\d+)$/i, 'Size $1');
+function sortValues(values) {
+  if (values.every(value => SIZE_ORDER.includes(value.label))) return values.sort((a, b) => SIZE_ORDER.indexOf(a.label) - SIZE_ORDER.indexOf(b.label));
+  if (values.every(value => /\d/.test(value.label))) return values.sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true }));
+  return values;
+}
+
+export function parseListing(html) {
+  return html.split(/<div class="product\s+col-/).slice(1).flatMap(block => {
+    const id = block.match(/data-product-id="(\d+)"/)?.[1];
+    const href = block.match(/class="product-block-image-link" href="([^"]+)"/)?.[1];
+    const name = block.match(/product-block-name[^>]*>([\s\S]*?)<\/h4>/)?.[1];
+    if (!id || !href || !name) return [];
+    return [{
+      id, name: clean(name), url: new URL(decode(href), STORE).href,
+      image: block.match(/<img\s+src="([^"]+)"/)?.[1] ?? '',
+      category: clean(block.match(/data-category="([^"]*)"/)?.[1] ?? ''),
+      price: Number((block.match(/\$([\d,]+\.\d\d)/)?.[1] ?? '0').replace(/,/g, '')),
+    }];
+  });
+}
+
+export function parseDetail(html, priceOf = withGst) {
+  const options = [...html.matchAll(/<select[^>]*variant-select[^>]*data-attribute="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)].map(([, key, body]) => ({
+    key,
+    name: tidyName(key.replace(/[_-]+/g, ' ').trim().toUpperCase()),
+    values: sortValues([...body.matchAll(/data-value="([^"]+)"[^>]*>([\s\S]*?)<\/option>/g)]
+      .map(([, value, label]) => ({ key: value, label: tidyValue(clean(label)) })).filter(value => value.label)),
+  })).filter(option => option.values.length);
+  // The store labels some S/M/L choices "Custom".
+  for (const option of options) {
+    if (option.name === 'Custom' && !options.some(other => other.name === 'Size') && option.values.every(value => SIZE_ORDER.includes(value.label))) option.name = 'Size';
+  }
+  const raw = html.match(/var variant_data = (\{.*?\});<\/script>/)?.[1];
+  const prices = raw ? JSON.parse(raw).prices ?? {} : {};
+  const variants = Object.entries(prices).flatMap(([key, data]) => {
+    const picked = Object.fromEntries(key.split(',').map(part => part.split('~')));
+    const chosen = {};
+    for (const option of options) {
+      const label = option.values.find(value => value.key === picked[option.key])?.label;
+      if (!label) return [];
+      chosen[option.name] = label;
+    }
+    return options.length ? [{ options: chosen, price: priceOf(Number(data.ex_vat_price) || 0) }] : [];
+  });
+  const start = html.indexOf('id="row-product-description-default"');
+  const end = html.indexOf('container-fluid-product-', start);
+  const description = start < 0 ? '' : clean(html.slice(html.indexOf('>', start) + 1, end < 0 ? start + 6000 : html.lastIndexOf('<', end)));
+  return { options: options.map(({ name, values }) => ({ name, values: values.map(value => value.label) })), variants, description: description.slice(0, 700) };
+}

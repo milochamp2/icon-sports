@@ -61,7 +61,7 @@ export default function App() {
 
   useEffect(() => {
     setSelectedProduct(null); setCartOpen(false); setSearchOpen(false); setInfo(null);
-    const title = ({ home: 'Made for your game', equipment: 'Sports equipment', clubs: 'Find your club', club: 'Your club shop', teamwear: 'Custom teamwear', quote: 'Get a quote', contact: 'Meet your local team', checkout: 'Checkout preview', login: 'Log in or register', product: routedProduct?.name ?? 'Product' } as Record<string, string>)[route] ?? 'Page not found';
+    const title = ({ home: 'Made for your game', equipment: 'Sports equipment', clubs: 'Find your club', club: 'Your club shop', teamwear: 'Custom teamwear', quote: 'Get a quote', contact: 'Meet your local team', checkout: 'Checkout', login: 'Log in or register', product: routedProduct?.name ?? 'Product' } as Record<string, string>)[route] ?? 'Page not found';
     document.title = `${title} | ICON Sports Melbourne`;
     if (!firstRoute.current) {
       window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
@@ -103,9 +103,9 @@ export default function App() {
     <ProductDetail key={(selectedProduct ?? routedProduct)?.id ?? 'closed'} product={selectedProduct ?? routedProduct ?? null} onClose={closeProduct} />
     <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} onCheckout={() => { setCartOpen(false); window.location.hash = '#checkout'; }} />
     <Modal open={info !== null} onClose={() => setInfo(null)} title={info ? infoTitles[info] : ''} className="information-modal">
-      {info === 'delivery' && <><p>Choose collection or delivery in the checkout preview. East Ringwood orders offer collection from ICON Sports Melbourne in Mitcham or $20 home delivery. Altona orders offer club pickup or $15 home delivery.</p><p>Equipment and mixed orders use an indicative $20 rate in this concept. Bulky freight and final fulfilment details are confirmed by the team before live ordering.</p><a href="#contact" className="btn btn-dark" onClick={() => setInfo(null)}>Talk to our team</a></>}
+      {info === 'delivery' && <><p>Choose collection or delivery at the checkout. East Ringwood orders offer collection from ICON Sports Melbourne in Mitcham or $20 home delivery. Altona orders offer club pickup or $15 home delivery.</p><p>Other club kit, equipment and mixed orders are $20 to deliver. Our team will contact you first if something bulky needs a different rate.</p><a href="#contact" className="btn btn-dark" onClick={() => setInfo(null)}>Talk to our team</a></>}
       {info === 'sizing' && <><p>Choose the available size and colour on each product. East Ringwood’s club page includes its supplied sizing guide.</p><p>Selected garments offer name printing. The product panel shows the printing cost and updates your total before you add it to the bag.</p><a href="#contact" className="btn btn-dark" onClick={() => setInfo(null)}>Get help with sizing</a></>}
-      {info === 'preview' && <><p>This is an interactive storefront concept for ICON Sports Melbourne. You can explore the product range, choose variations, personalise selected teamwear and try a demonstration checkout.</p><p>Prices are illustrative and shown in Australian dollars, including GST. Ordering windows are examples. Payment options are demonstrations: no payment is collected and no order is sent.</p><p>Quote requests prepare an email for you to review and send through your email app.</p><a href="https://melbourne.icon-sports.com.au/" target="_blank" rel="noreferrer" className="btn btn-dark">Visit the current store</a></>}
+      {info === 'preview' && <><p>This is an interactive storefront concept for ICON Sports Melbourne. You can explore the product range, choose variations, personalise selected teamwear and go through the checkout.</p><p>Prices are shown in Australian dollars, including GST. When the checkout says “preview”, no payment is taken and no order is sent.</p><p>Quote requests prepare an email for you to review and send through your email app.</p><a href="https://melbourne.icon-sports.com.au/" target="_blank" rel="noreferrer" className="btn btn-dark">Visit the current store</a></>}
     </Modal>
   </>;
 }

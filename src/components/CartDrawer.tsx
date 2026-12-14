@@ -75,7 +75,7 @@ export function CartDrawer({ open, onClose, onCheckout }: CartDrawerProps) {
               <p>Delivery calculated at checkout. Free pickup available.</p>
               <button type="button" className="btn btn-primary commerce-full-width" onClick={() => { onClose(); onCheckout(); }}>Continue to checkout</button>
               <button type="button" className="commerce-continue" onClick={onClose}>Continue shopping</button>
-              <small>Preview checkout · No payment will be taken</small>
+              <small>Pay by card or charge to your school account</small>
             </div>
           </>
         ) : (

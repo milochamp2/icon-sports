@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import type { CartItem, Product } from '../types';
 import { getProduct, productPrice } from '../lib/catalog';
+import { cleanPersonalisation, MAX_QUANTITY, normaliseOptions } from '../lib/order';
 import '../styles/commerce.css';
 
 const STORAGE_KEY = 'icon-demo-cart-v2';
 const LEGACY_STORAGE_KEY = 'icon-demo-cart-v1';
-const MAX_QUANTITY = 99;
 
 interface CartContextValue {
   items: CartItem[];
@@ -22,18 +22,6 @@ interface CartContextValue {
 }
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
-
-function normaliseOptions(product: Product, candidate: unknown): Record<string, string> | null {
-  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return null;
-  const input = candidate as Record<string, unknown>;
-  const options: Record<string, string> = {};
-  for (const option of product.options) {
-    const value = input[option.name] ?? (option.values.length === 1 ? option.values[0] : undefined);
-    if (typeof value !== 'string' || !option.values.includes(value)) return null;
-    options[option.name] = value;
-  }
-  return options;
-}
 
 function lineKey(productId: string, options: Record<string, string>, personalisation: string): string {
   const sortedOptions = Object.entries(options).sort(([a], [b]) => a.localeCompare(b));
@@ -55,9 +43,7 @@ function parseStoredItems(raw: string | null): CartItem[] {
       if (!product || !Number.isInteger(value.quantity) || Number(value.quantity) < 1 || Number(value.quantity) > MAX_QUANTITY) continue;
       const options = normaliseOptions(product, value.options);
       if (!options) continue;
-      const personalisation = product.personalisable && typeof value.personalisation === 'string'
-        ? value.personalisation.trim().slice(0, 24)
-        : '';
+      const personalisation = cleanPersonalisation(product, value.personalisation);
       const key = lineKey(product.id, options, personalisation);
       const existing = clean.find(item => item.key === key);
       if (existing) existing.quantity = Math.min(MAX_QUANTITY, existing.quantity + Number(value.quantity));
@@ -114,7 +100,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setToast('This item is priced on request. Ask our team for a quote.');
       return false;
     }
-    const personalisation = product.personalisable ? candidateName.trim().slice(0, 24) : '';
+    const personalisation = cleanPersonalisation(product, candidateName);
     const key = lineKey(product.id, options, personalisation);
     const existing = items.find(item => item.key === key);
     if (existing && existing.quantity + quantity > MAX_QUANTITY) {

@@ -18,11 +18,13 @@ export interface CatalogPageProps {
   onSelect: (product: Product) => void;
 }
 
-type SortOrder = 'name' | 'price-low' | 'price-high';
+type SortOrder = 'featured' | 'name' | 'price-low' | 'price-high';
 type View = 'grid' | 'list';
 
 const PAGE_SIZE = 24;
 const VIEW_KEY = 'icon-equipment-view';
+
+const coverImages = new Set(categories.map(category => category.image));
 
 function savedView(): View {
   try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
@@ -50,7 +52,7 @@ function tilesFor(section: string, products: Product[]): Tile[] {
 }
 
 export function CatalogPage({ section = 'sport', category, query = '', onSelect }: CatalogPageProps) {
-  const [sort, setSort] = useState<SortOrder>('name');
+  const [sort, setSort] = useState<SortOrder>('featured');
   const [view, setView] = useState<View>(savedView);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
@@ -69,8 +71,9 @@ export function CatalogPage({ section = 'sport', category, query = '', onSelect 
     // Products priced on request sort last in both directions.
     if (sort === 'price-low') matches.sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
     else if (sort === 'price-high') matches.sort((a, b) => b.price - a.price);
+    // "Featured" leads with the product pictured on each category tile, then A–Z.
     // Names such as "11.5" Glove" go after the ones that start with a word.
-    else matches.sort((a, b) => Number(/^\W*\d/.test(a.name)) - Number(/^\W*\d/.test(b.name)) || a.name.localeCompare(b.name, 'en', { numeric: true }));
+    else matches.sort((a, b) => (sort === 'featured' ? Number(coverImages.has(b.image)) - Number(coverImages.has(a.image)) : 0) || Number(/^\W*\d/.test(a.name)) - Number(/^\W*\d/.test(b.name)) || a.name.localeCompare(b.name, 'en', { numeric: true }));
     return matches;
   }, [inSection, type, query, sort]);
 
@@ -114,7 +117,7 @@ export function CatalogPage({ section = 'sport', category, query = '', onSelect 
                 <button type="button" aria-pressed={view === 'grid'} onClick={() => chooseView('grid')}><LayoutGrid size={16} aria-hidden="true" />Photos</button>
                 <button type="button" aria-pressed={view === 'list'} onClick={() => chooseView('list')}><List size={17} aria-hidden="true" />Quick order</button>
               </div>
-              <label className="shop-sort"><span>Sort by</span><select aria-label="Sort by" value={sort} onChange={event => setSort(event.target.value as SortOrder)}><option value="name">Name A–Z</option><option value="price-low">Price, low to high</option><option value="price-high">Price, high to low</option></select></label>
+              <label className="shop-sort"><span>Sort by</span><select aria-label="Sort by" value={sort} onChange={event => setSort(event.target.value as SortOrder)}><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="price-low">Price, low to high</option><option value="price-high">Price, high to low</option></select></label>
             </div>
 
             {results.length > 0

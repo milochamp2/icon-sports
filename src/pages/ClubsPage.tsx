@@ -1,44 +1,52 @@
-import { useMemo, useState } from 'react';
-import { ExternalLink, Search, Shirt, X } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronRight, ExternalLink, Search, Shirt, X } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { clubs, products } from '../data/catalog';
-import { asset, getSport } from '../lib/catalog';
+import { asset } from '../lib/catalog';
 import type { Club } from '../types';
 import '../styles/catalog.css';
+import '../styles/clubs.css';
+
+const groups = [
+  { id: 'football', title: 'Football clubs', includes: (club: Club) => club.sport === 'afl' },
+  { id: 'cricket', title: 'Cricket and rugby clubs', includes: (club: Club) => club.sport !== 'afl' },
+];
 
 function ClubCard({ club }: { club: Club }) {
-  const isExternal = Boolean(club.previewUnavailable);
-  const count = products.filter((product) => product.club === club.id).length;
-  return (
-    <article className={`clubs-directory-card${isExternal ? '' : ' is-preview'}`} style={{ borderTopColor: club.color }}>
-      <div className="clubs-card-art"><img src={asset(club.logo)} alt={`${club.name} crest`} loading="lazy" /><span className="clubs-card-label">{isExternal ? 'CURRENT ICON STORE' : 'EXPLORE THE PREVIEW'}</span></div>
-      <div className="clubs-card-content"><span className="eyebrow">{getSport(club.sport)?.name || club.sport}</span><h2>{club.shortName}</h2><p>{isExternal ? 'Visit your club’s existing ICON store for its current range and ordering details.' : `Your club colours, all in one place. Explore ${count} teamwear and supporter favourites.`}</p>
-        <a href={isExternal ? club.source : `#club/${club.id}`} className={`btn ${isExternal ? 'btn-outline' : 'btn-dark'}`} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined}>{isExternal ? 'Visit current club shop' : 'Shop the club collection'}{isExternal && <ExternalLink size={15} aria-hidden="true" />}</a>
-        {isExternal && <span className="clubs-external-note">Opens the original ICON website</span>}
-      </div>
-    </article>
-  );
+  const external = Boolean(club.previewUnavailable);
+  const count = products.filter(product => product.club === club.id).length;
+  return <li><a className="club-card" style={{ '--club-color': club.color } as CSSProperties} href={external ? club.source : `#club/${club.id}`} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+    <span className="club-card-crest"><img src={asset(club.logo)} alt="" loading="lazy" /></span>
+    <strong>{club.shortName}</strong>
+    <small>{external ? 'Opens the current ICON store' : `${count} products`}</small>
+    <span className="club-card-action">Shop now{external ? <ExternalLink size={15} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}</span>
+  </a></li>;
 }
 
 export function ClubsPage() {
   const [query, setQuery] = useState('');
-  const [sport, setSport] = useState('all');
-  const availableSports = [...new Set(clubs.map((club) => club.sport))];
-  const results = useMemo(() => clubs.filter((club) => `${club.name} ${club.shortName}`.toLowerCase().includes(query.trim().toLowerCase()) && (sport === 'all' || club.sport === sport)), [query, sport]);
-  const previewClubs = clubs.filter((club) => !club.previewUnavailable).slice(0,2);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = clubs.filter(club => words.every(word => club.name.toLowerCase().includes(word)));
+  const shown = groups.map(group => ({ ...group, clubs: matches.filter(group.includes) })).filter(group => group.clubs.length > 0);
 
-  return (
-    <div className="clubs-page">
-      <section className="clubs-directory-head"><div className="container"><nav className="catalog-breadcrumb" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><span aria-current="page">Club shops</span></nav><div className="clubs-heading-grid"><div><span className="eyebrow">WEAR IT WITH PRIDE</span><h1>Your club.<br /><span>Your colours.</span></h1><p>One place for the kit that brings your team together. Find your club, choose your gear and make it yours.</p></div><div className="clubs-hero-crests" aria-hidden="true">{previewClubs.map((club) => <div key={club.id} style={{ borderBottomColor: club.color }}><img src={asset(club.logo)} alt="" /></div>)}</div></div></div></section>
+  return <div className="clubs-page">
+    <header className="clubs-banner">
+      <img src={asset('assets/club-banner.jpg')} alt="" />
+      <h1>Club shops</h1>
+      <label className="clubs-search"><Search size={20} aria-hidden="true" /><span className="catalog-sr-only">Search club names</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find your club" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear club search"><X size={18} /></button>}</label>
+    </header>
 
-      <section className="catalog-section container">
-        <div className="clubs-search-panel"><label className="catalog-inline-search"><Search size={21} aria-hidden="true" /><span className="catalog-sr-only">Search club names</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find your club by name" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear club search"><X size={18} /></button>}</label><label className="clubs-sport-select"><span className="catalog-sr-only">Filter clubs by sport</span><select value={sport} onChange={(event) => setSport(event.target.value)}><option value="all">All sports</option>{availableSports.map((id) => <option key={id} value={id}>{getSport(id)?.name || id}</option>)}</select></label></div>
-        <div className="catalog-section-heading clubs-results-heading"><div><span className="eyebrow">FIND YOUR TEAM</span><h2 className="section-title">The club shop.</h2></div><p role="status" aria-live="polite">{results.length} {results.length === 1 ? 'club' : 'clubs'} found</p></div>
-        {results.length > 0 ? <div className="clubs-directory-grid">{results.map((club) => <ClubCard club={club} key={club.id} />)}</div> : <div className="catalog-empty"><Search size={32} /><h2>Let’s find your team.</h2><p>Try a shorter club name or a different sport. Our Melbourne team can help you find your store.</p><div className="catalog-hero-actions"><button type="button" className="btn btn-outline" onClick={() => { setQuery(''); setSport('all'); }}>Show all clubs</button><a href="#quote?type=club" className="btn btn-dark">Ask about your club</a></div></div>}
-      </section>
-
-      <section className="clubs-own-store"><div className="container clubs-own-store-inner"><div className="clubs-own-store-icon"><Shirt size={38} strokeWidth={1.4} /></div><div><span className="eyebrow">YOUR CLUB DESERVES ITS OWN SPACE</span><h2>Great kit. Easy ordering.</h2><p>Bring your teamwear together in a club store made for your colours, your members and your next season.</p></div><a href="#quote?type=club" className="btn btn-primary">Create your club shop</a></div></section>
+    <div className="container clubs-groups">
+      <p className="catalog-sr-only" role="status">{matches.length} {matches.length === 1 ? 'club' : 'clubs'} found</p>
+      {shown.map(group => <section key={group.id} aria-labelledby={`clubs-${group.id}`}>
+        <h2 className="shop-rule" id={`clubs-${group.id}`}>{group.title}</h2>
+        <ul className="clubs-grid">{group.clubs.map(club => <ClubCard club={club} key={club.id} />)}</ul>
+      </section>)}
+      {shown.length === 0 && <div className="clubs-none"><h2>No club found</h2><p>Try a shorter name, or ask us about your club’s shop.</p><div><button type="button" className="btn btn-outline" onClick={() => setQuery('')}>Show all clubs</button><a href="#quote?type=club" className="btn btn-dark">Ask about your club</a></div></div>}
     </div>
-  );
+
+    <section className="clubs-own-store"><div className="container clubs-own-store-inner"><div className="clubs-own-store-icon"><Shirt size={38} strokeWidth={1.4} /></div><div><h2>Want a shop for your club?</h2><p>We design the kit, set up your online shop and handle the orders.</p></div><a href="#quote?type=club" className="btn btn-primary">Create your club shop</a></div></section>
+  </div>;
 }
 
 export default ClubsPage;

@@ -1,5 +1,6 @@
 // The supplied ICON storefront catalogue, preserved as typed editable data.
 import { categories, equipment } from './equipment';
+import { footballClubs, footballProducts } from './football';
 import type { Club, Product, Sport, StoreContacts, StoreData } from '../types';
 
 export type { Category, Club, Product, ProductOption, ProductVariantPrice, Sport } from '../types';
@@ -1744,9 +1745,10 @@ const clubProducts: Product[] = [
 ];
 
 /** Club kit plus the full equipment range. */
-export const products: Product[] = [...clubProducts, ...equipment];
+export const products: Product[] = [...footballProducts, ...clubProducts, ...equipment];
 
 export const clubs: Club[] = [
+  ...footballClubs,
   {
     "id": "east-ringwood",
     "name": "East Ringwood Cricket Club",

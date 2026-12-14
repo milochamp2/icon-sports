@@ -37,6 +37,8 @@ export interface Club {
   id: string;
   name: string;
   shortName: string;
+  /** The rest of the club's name, such as "Football Netball Club". */
+  type?: string;
   sport: string;
   color: string;
   secondaryColor: string;

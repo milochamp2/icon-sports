@@ -1,0 +1,54 @@
+/* Club directory */
+.clubs-banner{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;min-height:320px;padding:44px 20px;background:var(--navy);overflow:hidden}
+.clubs-banner>img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:.55}
+.clubs-page .clubs-banner h1{color:#fff;font-size:clamp(46px,5.4vw,74px);line-height:1;letter-spacing:.01em;text-align:center}
+.clubs-search{display:flex;align-items:center;gap:12px;width:min(520px,100%);height:56px;padding:0 18px;border-radius:3px;background:#fff;color:var(--muted)}
+.clubs-search:focus-within{box-shadow:0 0 0 4px #00acd870}
+.clubs-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font-size:17px;color:var(--ink)}
+.clubs-search input::-webkit-search-cancel-button{appearance:none}
+.clubs-search button{display:grid;place-items:center;width:32px;height:32px;padding:0}
+.clubs-groups{padding-bottom:76px}
+.clubs-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.club-card{display:flex;flex-direction:column;align-items:center;height:100%;padding:0 14px;border:1px solid var(--line);border-top:4px solid var(--club-color);background:#fff;text-align:center;transition:border-color .18s,box-shadow .18s}
+.club-card:hover{border-color:var(--club-color);box-shadow:0 12px 30px #0718251c}
+.club-card-crest{display:grid;place-items:center;width:100%;height:158px;padding:18px 8px 12px}
+.club-card-crest img{width:100%;height:100%;min-height:0;object-fit:contain}
+.club-card strong{font-family:var(--font-display);font-size:23px;line-height:1.1;font-weight:700}
+.club-card small{margin-top:5px;font-size:13px;line-height:1.4;color:var(--muted)}
+.club-card-action{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:auto;padding:14px 0;font-size:14px;font-weight:700;color:#00769a}
+.club-card small+.club-card-action{margin-top:auto}
+.clubs-none{padding:70px 20px;text-align:center}
+.clubs-none h2{font-size:34px}
+.clubs-none p{margin:10px 0 20px}
+.clubs-none>div{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.clubs-none .btn{margin:0}
+
+/* Crest row on the home page */
+.home-crests{margin-top:34px}
+.home-crests .tile-photo{aspect-ratio:1;background:#fff}
+.home-crests .tile-row a:hover strong{color:#7cd6ed}
+.home-crests .tile-arrow{color:var(--ink)}
+
+/* Contact us, quotes, call us, location */
+.contact-strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ffffff24}
+.contact-strip a{display:flex;align-items:center;justify-content:center;gap:17px;height:100%;min-height:118px;padding:22px 26px;background:var(--navy);color:#fff;transition:background .18s,color .18s}
+.contact-strip a:hover{background:var(--brand);color:#031e2a}
+.contact-strip svg{color:var(--brand)}
+.contact-strip a:hover svg,.contact-strip a:hover small{color:inherit}
+.contact-strip strong{display:block;font-family:var(--font-display);font-size:27px;line-height:1.05;text-transform:uppercase}
+.contact-strip small{display:block;margin-top:5px;font-size:14px;line-height:1.4;color:#b9c8d1}
+
+@media(max-width:1180px){.clubs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.contact-strip a{padding:20px 18px;gap:13px}.contact-strip strong{font-size:23px}}
+@media(max-width:900px){.clubs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.contact-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-strip a{justify-content:flex-start;min-height:100px}}
+@media(max-width:680px){
+  .clubs-banner{min-height:230px;gap:20px}
+  .clubs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .club-card{padding:0 10px}
+  .club-card-crest{height:124px;padding:14px 4px 10px}
+  .club-card strong{font-size:20px}
+  .contact-strip a{flex-direction:column;align-items:flex-start;gap:9px;padding:18px 15px}
+  .contact-strip strong{font-size:22px}
+  .contact-strip small{font-size:13px}
+}
+/* Long club names stay clear of the kit photos. */
+@media(min-width:761px){.club-heading-copy h1.is-long{font-size:clamp(48px,4.3vw,62px)}}

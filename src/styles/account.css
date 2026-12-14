@@ -68,14 +68,6 @@
 /* Footer */
 .site-footer-v2{background:var(--navy);color:#c7d5dc;position:relative;overflow:hidden}
 .site-footer-v2::before{content:'';position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--brand),#7cd6ed 40%,transparent)}
-.sf-cta{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:56px 0 48px;border-bottom:1px solid #ffffff17}
-.sf-cta .eyebrow{color:#7cd6ed;margin-bottom:10px}
-.sf-cta h2{font-family:var(--font-display);font-size:clamp(38px,4vw,60px);line-height:.95;text-transform:uppercase;color:#fff}
-.sf-cta h2 em{font-style:normal;color:var(--brand)}
-.sf-cta-actions{display:flex;gap:12px;flex-wrap:wrap}
-.sf-cta-actions .btn{margin:0}
-.sf-cta-actions .btn-primary:hover{background:#fff}
-.sf-cta-actions .btn-outline-light:hover{background:#ffffff14}
 .sf-grid{display:grid;grid-template-columns:1.35fr .8fr .95fr 1.25fr;gap:48px;padding:52px 0 46px}
 .sf-brand img{width:150px;height:auto;filter:brightness(0) invert(1)}
 .sf-brand p{font-size:14px;line-height:1.7;margin:18px 0 26px;max-width:300px;color:#a9bcc6}
@@ -101,7 +93,6 @@
   .account-page{grid-template-columns:1fr}
   .account-visual{min-height:300px;padding:40px 24px;align-items:flex-end}
   .account-visual ul{display:none}
-  .sf-cta{flex-direction:column;align-items:flex-start}
 }
 @media(max-width:760px){
   .btn.header-login{margin-left:4px;padding:10px 13px;min-height:40px}
@@ -110,8 +101,6 @@
   .account-panel{padding:0}
   .account-form{border-radius:0;border-inline:0;box-shadow:none;padding:30px 20px 40px}
   .account-grid{grid-template-columns:1fr}
-  .sf-cta{padding:44px 0 38px}
-  .sf-cta-actions,.sf-cta-actions .btn{width:100%}
   .sf-grid{grid-template-columns:1fr;gap:34px;padding:40px 0 34px}
   .sf-bottom{flex-direction:column;align-items:flex-start;gap:12px}
   .sf-gst{margin-left:0}
