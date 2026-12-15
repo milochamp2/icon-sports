@@ -20,6 +20,8 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
   const featured = featuredNames.map(name => products.find(product => !product.club && product.name.includes(name))).filter((product): product is Product => !!product);
   const collection = ['east-ringwood-fc', 'beaconsfield-fc'].map(id => clubs.find(club => club.id === id)).filter(club => club !== undefined);
   const footballTiles = clubs.filter(club => club.sport === 'afl').map(club => ({ name: club.shortName, href: `#club/${club.id}`, image: club.logo }));
+  const cricketTiles = clubs.filter(club => club.sport === 'cricket').map(club => ({ name: club.shortName, href: `#club/${club.id}`, image: club.logo }));
+  const schoolTiles = clubs.filter(club => club.sport === 'school').map(club => ({ name: club.shortName, href: `#club/${club.id}`, image: club.logo }));
   const goToSports = () => document.getElementById('shop-by-sport')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
   return <>
     <section className="home-hero" aria-labelledby="hero-title">
@@ -56,7 +58,7 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
     </div></section>
 
     <section className="home-clubs"><div className="container">
-      <Reveal><div className="section-heading"><div><span className="eyebrow">FOOTBALL CLUB SHOPS</span><h2 className="section-title">Your club.<br /><span className="outline-heading">Your own shop.</span></h2></div><div className="heading-aside"><p>Your club colours. Your official gear.<br />A home for the whole team.</p><a href="#clubs" className="btn btn-outline-light">Find your club</a></div></div></Reveal>
+      <Reveal><div className="section-heading"><div><span className="eyebrow">CLUB SHOPS</span><h2 className="section-title">Your club.<br /><span className="outline-heading">Your own shop.</span></h2></div><div className="heading-aside"><p>Your club colours. Your official gear.<br />A home for the whole team.</p><a href="#clubs" className="btn btn-outline-light">Find your club</a></div></div></Reveal>
       <div className="club-story-grid">{collection.map((club, index) => {
         const garment = products.find(product => product.club === club.id && /warm-up top|hoodie/i.test(product.name));
         return <Reveal key={club.id} delay={index * 100}><a href={`#club/${club.id}`} className="club-story" style={{ background: club.color }}>
@@ -66,7 +68,17 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
           <div className="club-story-bottom"><div><span className="eyebrow">{club.type}</span><h3>{club.shortName}</h3></div><span className="club-shop-link">Shop your club<Plus size={18} /></span></div>
         </a></Reveal>;
       })}</div>
-      <div className="home-crests"><TileRow tiles={footballTiles} label="football clubs" /></div>
+      <div className="home-crests"><h3>Football</h3><TileRow tiles={footballTiles} label="football clubs" /></div>
+      <div className="home-crests"><h3>Cricket</h3><TileRow tiles={cricketTiles} label="cricket clubs" /></div>
+    </div></section>
+
+    <section className="section home-schools"><div className="container">
+      <Reveal><div className="section-heading"><div><span className="eyebrow">FOR SCHOOLS</span><h2 className="section-title">Uniforms and equipment.<br /><span className="muted-heading">One school account.</span></h2></div><div className="heading-aside"><p>School shops for students and staff, and every piece of sports equipment your school needs.</p><a href="#schools" className="btn btn-outline">See school shops</a></div></div></Reveal>
+      <div className="home-schools-grid">
+        <Reveal><a href="#schools" className="home-school-card"><span className="eyebrow">SCHOOL SHOPS</span><h3>Uniforms, house polos and staff wear</h3><div className="home-school-crests">{schoolTiles.slice(0, 8).map(tile => <img key={tile.href} src={asset(tile.image)} alt={tile.name} loading="lazy" />)}</div><span className="club-shop-link">Find your school<Plus size={18} /></span></a></Reveal>
+        <Reveal delay={100}><a href="#equipment" className="home-school-card is-equipment"><span className="eyebrow">SPORTS EQUIPMENT</span><h3>PE, sport and play, delivered</h3><img className="home-school-photo" src={asset('assets/category-athletics.jpg')} alt="" loading="lazy" /><span className="club-shop-link">Shop equipment<Plus size={18} /></span></a></Reveal>
+        <Reveal delay={200}><a href="#quote?type=school" className="home-school-card is-account"><span className="eyebrow">SCHOOL ACCOUNTS</span><h3>Charge it to your school account</h3><p>Pay by purchase order or invoice at checkout, or by card. Send Andy your list for a bulk quote.</p><span className="club-shop-link">Get a school quote<Plus size={18} /></span></a></Reveal>
+      </div>
     </div></section>
 
     <section className="section custom-section"><div className="container custom-grid">

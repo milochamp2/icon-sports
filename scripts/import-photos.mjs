@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFile
 import { pool } from './store.mjs';
 
 const FOLDER = 'public/assets/products';
-const files = ['src/data/equipment.json', 'src/data/football.json'];
+const files = ['src/data/equipment.json', 'src/data/football.json', 'src/data/cricket.json', 'src/data/schools.json'];
 const catalogues = files.map((file) => JSON.parse(readFileSync(file, 'utf8')));
 const products = catalogues.flatMap((rows) => rows.flatMap((row) => row.products ?? row));
 const remote = [...new Set(products.map((product) => product.image).filter((image) => /^https:/.test(image)))];

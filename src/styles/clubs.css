@@ -23,8 +23,49 @@
 .clubs-none>div{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
 .clubs-none .btn{margin:0}
 
+.clubs-banner.is-strip{background:#0a1822}
+.clubs-banner-strip{position:absolute;inset:0;z-index:-1;display:grid;grid-template-columns:repeat(5,1fr);opacity:.5}
+.clubs-banner-strip img{width:100%;height:100%;object-fit:cover}
+
+/* Equipment for schools */
+.schools-equipment{padding:76px 0;background:var(--navy);color:#fff}
+.schools-equipment>.container{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px 60px;align-items:center}
+.schools-equipment .eyebrow{color:var(--brand)}
+.schools-equipment h2{margin:12px 0 16px;color:#fff;font-size:clamp(40px,4.4vw,60px);line-height:1}
+.schools-equipment-copy p{max-width:460px;color:#c3d1d9;font-size:16px;line-height:1.7}
+.schools-equipment-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.schools-equipment-sections{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.schools-equipment-sections a{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:3px;background:#fff}
+.schools-equipment-sections img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.schools-equipment-sections a:hover img{transform:scale(1.05)}
+.schools-equipment-sections span{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:30px 16px 13px;background:linear-gradient(transparent,#071825d9);color:#fff;font-family:var(--font-display);font-size:25px;text-transform:uppercase}
+.schools-equipment-points{grid-column:1/-1;list-style:none;margin:20px 0 0;padding:26px 0 0;border-top:1px solid #ffffff24;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.schools-equipment-points li{display:flex;align-items:center;gap:14px}
+.schools-equipment-points svg{flex:0 0 auto;color:var(--brand)}
+.schools-equipment-points strong{display:block;font-size:16px}
+.schools-equipment-points small{display:block;margin-top:3px;color:#b9c8d1;font-size:14px}
+@media(max-width:900px){.schools-equipment>.container{grid-template-columns:1fr}.schools-equipment-points{grid-template-columns:1fr}}
+@media(max-width:560px){.schools-equipment{padding:54px 0}.schools-equipment-sections{gap:10px}.schools-equipment-sections span{font-size:20px;padding:24px 11px 10px}.clubs-banner-strip{grid-template-columns:repeat(3,1fr)}.clubs-banner-strip img:nth-child(n+4){display:none}}
+
 /* Crest row on the home page */
 .home-crests{margin-top:34px}
+.home-crests h3{margin:0 0 12px;color:#9fb3be;font-family:var(--font-body,inherit);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.home-schools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.home-school-card{display:flex;flex-direction:column;height:100%;min-height:380px;padding:28px;border:1px solid var(--line);border-radius:4px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.home-school-card:hover{border-color:var(--brand);box-shadow:0 14px 34px #0718251a}
+.home-school-card .eyebrow{color:#00789c}
+.home-school-card h3{margin:10px 0 20px;font-size:32px;line-height:1.02}
+.home-school-card p{margin:0;color:var(--muted);font-size:16px;line-height:1.7}
+.home-school-card .club-shop-link{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:20px;border-top:1px solid var(--line);color:var(--ink);font-weight:700}
+.home-school-crests{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.home-school-crests img{width:100%;aspect-ratio:1;object-fit:contain;padding:6px;border:1px solid var(--line);border-radius:3px;background:#fff}
+.home-school-photo{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:22px;border-radius:3px}
+.home-school-card.is-account{background:var(--navy);border-color:var(--navy);color:#fff}
+.home-school-card.is-account h3{color:#fff}
+.home-school-card.is-account p{color:#c3d1d9}
+.home-school-card.is-account .eyebrow{color:var(--brand)}
+.home-school-card.is-account .club-shop-link{color:#fff;border-color:#ffffff2e}
+@media(max-width:980px){.home-schools-grid{grid-template-columns:1fr}.home-school-card{min-height:0}}
 .home-crests .tile-photo{aspect-ratio:1;background:#fff}
 .home-crests .tile-row a:hover strong{color:#7cd6ed}
 .home-crests .tile-arrow{color:var(--ink)}

@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Search, ShoppingBag, Menu, ChevronDown, Phone, Plus, X, LogIn, LogOut, UserRound, ArrowRight } from 'lucide-react';
 import { clubs } from '../data/catalog';
+import { isSchool } from '../data/shops';
 import { sections, shopSports } from '../data/sections';
-import { asset, equipmentInSection, groupsFor, sportName } from '../lib/catalog';
+import { asset, equipmentInSection, getClub, groupsFor } from '../lib/catalog';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { Modal } from './Modal';
 import '../styles/header.css';
 
 interface MenuLink { name: string; href: string; external?: boolean }
-interface MenuGroup { id: string; name: string; href: string; all: string; links: MenuLink[] }
+interface MenuGroup { id: string; name: string; href: string; all: string; links: MenuLink[]; sections?: { title: string; links: MenuLink[] }[] }
+
+const clubLink = (club: (typeof clubs)[number]): MenuLink => ({ name: club.shortName, href: club.previewUnavailable ? club.source : `#club/${club.id}`, external: club.previewUnavailable });
+const clubSections = [
+  { title: 'Football', links: clubs.filter(club => club.sport === 'afl').map(clubLink) },
+  { title: 'Cricket & rugby', links: clubs.filter(club => club.sport === 'cricket' || club.sport === 'rugby').map(club => ({ ...clubLink(club), name: club.sport === 'rugby' ? `${club.shortName} Rugby` : club.shortName })) },
+];
 
 const menus: MenuGroup[] = [
   ...sections.map(section => ({
@@ -20,7 +27,11 @@ const menus: MenuGroup[] = [
   })),
   {
     id: 'clubs', name: 'Club shops', href: '#clubs', all: 'Find your club',
-    links: clubs.map(club => ({ name: club.sport === 'afl' ? club.shortName : `${club.shortName} ${sportName(club.sport)}`, href: club.previewUnavailable ? club.source : `#club/${club.id}`, external: club.previewUnavailable })),
+    links: clubSections.flatMap(section => section.links), sections: clubSections,
+  },
+  {
+    id: 'schools', name: 'Schools', href: '#schools', all: 'All school shops and equipment',
+    links: clubs.filter(isSchool).map(clubLink),
   },
 ];
 
@@ -37,7 +48,9 @@ function MenuAnchor({ link, onClick }: { link: MenuLink; onClick: () => void }) 
 /** Which main menu item the current page belongs to. */
 function activeMenu(route: string): string | undefined {
   const [page, section] = route.replace(/^#/, '').split('?')[0].split('/');
-  if (page === 'clubs' || page === 'club') return 'clubs';
+  if (page === 'schools') return 'schools';
+  if (page === 'club') return isSchool(getClub(section) ?? { sport: '' }) ? 'schools' : 'clubs';
+  if (page === 'clubs') return 'clubs';
   if (page !== 'equipment' || section === 'all') return undefined;
   return sections.some(item => item.id === section) ? section : 'sport';
 }
@@ -91,11 +104,12 @@ export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCa
         </div>
       </div>
       <div className="header-nav"><div className="container">
-        <nav aria-label="Main navigation"><ul>{menus.map(item => <li key={item.id} className={item.links.length > 24 ? 'has-full-menu' : undefined} onPointerEnter={event => { if (event.pointerType === 'mouse') setMenu(item.id); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setMenu(null); }}>
+        <nav aria-label="Main navigation"><ul>{menus.map(item => <li key={item.id} className={item.sections || item.links.length > 24 ? 'has-full-menu' : undefined} onPointerEnter={event => { if (event.pointerType === 'mouse') setMenu(item.id); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setMenu(null); }}>
           <a href={item.href} className={active === item.id ? 'active' : undefined} onClick={dismiss}>{item.name}</a>
           <button type="button" aria-expanded={menu === item.id} aria-controls={`menu-${item.id}`} aria-label={`${item.name} menu`} onClick={() => setMenu(menu === item.id ? null : item.id)}><ChevronDown size={14} /></button>
-          {menu === item.id && <div className={`header-menu${item.links.length > 24 ? ' is-full' : item.links.length > 8 ? ' is-wide' : ''}`} id={`menu-${item.id}`}>
-            <div>{item.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div>
+          {menu === item.id && <div className={`header-menu${item.sections ? ' is-grouped' : item.links.length > 24 ? ' is-full' : item.links.length > 8 ? ' is-wide' : ''}`} id={`menu-${item.id}`}>
+            {item.sections ? <div className="header-menu-sections">{item.sections.map(section => <section key={section.title}><h3>{section.title}</h3><div>{section.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div></section>)}</div>
+              : <div>{item.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div>}
             <a className="header-menu-all" href={item.href} onClick={dismiss}>{item.all}</a>
           </div>}
         </li>)}</ul></nav>

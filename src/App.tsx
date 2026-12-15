@@ -61,7 +61,7 @@ export default function App() {
 
   useEffect(() => {
     setSelectedProduct(null); setCartOpen(false); setSearchOpen(false); setInfo(null);
-    const title = ({ home: 'Made for your game', equipment: 'Sports equipment', clubs: 'Find your club', club: 'Your club shop', teamwear: 'Custom teamwear', quote: 'Get a quote', contact: 'Meet your local team', checkout: 'Checkout', login: 'Log in or register', product: routedProduct?.name ?? 'Product' } as Record<string, string>)[route] ?? 'Page not found';
+    const title = ({ home: 'Made for your game', equipment: 'Sports equipment', clubs: 'Find your club', schools: 'School shops', club: 'Your club shop', teamwear: 'Custom teamwear', quote: 'Get a quote', contact: 'Meet your local team', checkout: 'Checkout', login: 'Log in or register', product: routedProduct?.name ?? 'Product' } as Record<string, string>)[route] ?? 'Page not found';
     document.title = `${title} | ICON Sports Melbourne`;
     if (!firstRoute.current) {
       window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
@@ -80,6 +80,7 @@ export default function App() {
     case 'home': page = <HomePage onSelect={openProduct} motionPaused={motionPaused} onMotionToggle={() => setMotionPaused(value => !value)} />; break;
     case 'equipment': page = <CatalogPage key={hash} section={slug || undefined} category={category} query={params.get('q') ?? ''} onSelect={openProduct} />; break;
     case 'clubs': page = <ClubsPage />; break;
+    case 'schools': page = <ClubsPage kind="schools" />; break;
     case 'club': page = <ClubPage key={slug} clubId={slug ?? ''} onSelect={openProduct} />; break;
     case 'teamwear': page = <TeamwearPage />; break;
     case 'quote': page = <QuotePage key={hash} initialType={params.get('type') ?? undefined} clubName={params.get('club') ?? undefined} />; break;

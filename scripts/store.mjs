@@ -13,12 +13,12 @@ export const clean = html => decode(decode(html.replace(/<(script|style)[\s\S]*?
 export const withGst = exGst => Math.round(exGst * 110) / 100;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export async function get(url) {
+export async function get(url, as = 'text') {
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(45000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return await response.text();
+      return as === 'bytes' ? Buffer.from(await response.arrayBuffer()) : await response.text();
     } catch (error) {
       if (attempt === 4) throw new Error(`${url}: ${error.message}`);
       await sleep(attempt * 2000);
@@ -71,9 +71,10 @@ export function parseListing(html) {
 }
 
 export function parseDetail(html, priceOf = withGst) {
-  const options = [...html.matchAll(/<select[^>]*variant-select[^>]*data-attribute="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)].map(([, key, body]) => ({
+  const options = [...html.matchAll(/<select[^>]*variant-select[^>]*data-attribute="([^"]*)"[^>]*>([\s\S]*?)<\/select>/g)].map(([, key, body]) => ({
     key,
-    name: tidyName(key.replace(/[_-]+/g, ' ').trim().toUpperCase()),
+    // Some products leave their only dropdown unnamed; it is always the size.
+    name: key ? tidyName(key.replace(/[_-]+/g, ' ').trim().toUpperCase()) : 'Size',
     values: sortValues([...body.matchAll(/data-value="([^"]+)"[^>]*>([\s\S]*?)<\/option>/g)]
       .map(([, value, label]) => ({ key: value, label: tidyValue(clean(label)) })).filter(value => value.label)),
   })).filter(option => option.values.length);

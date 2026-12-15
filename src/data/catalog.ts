@@ -1,6 +1,6 @@
 // The supplied ICON storefront catalogue, preserved as typed editable data.
 import { categories, equipment } from './equipment';
-import { footballClubs, footballProducts } from './football';
+import { cricketClubs, cricketProducts, footballClubs, footballProducts, schoolClubs, schoolProducts } from './shops';
 import type { Club, Product, Sport, StoreContacts, StoreData } from '../types';
 
 export type { Category, Club, Product, ProductOption, ProductVariantPrice, Sport } from '../types';
@@ -1744,8 +1744,8 @@ const clubProducts: Product[] = [
   }
 ];
 
-/** Club kit plus the full equipment range. */
-export const products: Product[] = [...footballProducts, ...clubProducts, ...equipment];
+/** Club and school kit plus the full equipment range. */
+export const products: Product[] = [...footballProducts, ...clubProducts, ...cricketProducts, ...schoolProducts, ...equipment];
 
 export const clubs: Club[] = [
   ...footballClubs,
@@ -1776,71 +1776,8 @@ export const clubs: Club[] = [
     "deliveryNote": "Free club pickup or $15 home delivery.",
     "shippingPrice": 15
   },
-  {
-    "id": "balwyn-cricket-club",
-    "name": "Balwyn Cricket Club",
-    "shortName": "Balwyn",
-    "sport": "cricket",
-    "color": "#5233A2",
-    "secondaryColor": "#F4D72D",
-    "logo": "assets/club-balwyn-cricket-club.png",
-    "description": "Find your club range and order in your team colours.",
-    "source": "https://melbourne.icon-sports.com.au/balwyn-cricket-club",
-    "deliveryNote": "See the current club store for order and delivery details.",
-    "previewUnavailable": true
-  },
-  {
-    "id": "east-burwood-cc",
-    "name": "East Burwood Cricket Club",
-    "shortName": "East Burwood",
-    "sport": "cricket",
-    "color": "#111111",
-    "secondaryColor": "#F4CF2B",
-    "logo": "assets/club-east-burwood-cc.png",
-    "description": "Find your club range and order in your team colours.",
-    "source": "https://melbourne.icon-sports.com.au/east-burwood-cc",
-    "deliveryNote": "See the current club store for order and delivery details.",
-    "previewUnavailable": true
-  },
-  {
-    "id": "norwood-cricket-club",
-    "name": "Norwood Cricket Club",
-    "shortName": "Norwood",
-    "sport": "cricket",
-    "color": "#7F2329",
-    "secondaryColor": "#FFFFFF",
-    "logo": "assets/club-norwood-cricket-club.png",
-    "description": "Find your club range and order in your team colours.",
-    "source": "https://melbourne.icon-sports.com.au/norwood-cricket-club",
-    "deliveryNote": "See the current club store for order and delivery details.",
-    "previewUnavailable": true
-  },
-  {
-    "id": "lilydale-cricket-club",
-    "name": "Lilydale Cricket Club",
-    "shortName": "Lilydale",
-    "sport": "cricket",
-    "color": "#192856",
-    "secondaryColor": "#FFFFFF",
-    "logo": "assets/club-lilydale-cricket-club.jpg",
-    "description": "Find your club range and order in your team colours.",
-    "source": "https://melbourne.icon-sports.com.au/lilydale-cricket-club",
-    "deliveryNote": "See the current club store for order and delivery details.",
-    "previewUnavailable": true
-  },
-  {
-    "id": "tyabb-cc",
-    "name": "Tyabb Cricket Club",
-    "shortName": "Tyabb",
-    "sport": "cricket",
-    "color": "#17468B",
-    "secondaryColor": "#D52D38",
-    "logo": "assets/club-tyabb-cc.png",
-    "description": "Find your club range and order in your team colours.",
-    "source": "https://melbourne.icon-sports.com.au/tyabb-cc",
-    "deliveryNote": "See the current club store for order and delivery details.",
-    "previewUnavailable": true
-  }
+  ...cricketClubs,
+  ...schoolClubs,
 ];
 
 export { categories };

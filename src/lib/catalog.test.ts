@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clubs, products, sports } from '../data/catalog';
 import { categories, equipmentType } from '../data/equipment';
 import { asset, equipmentFor, getProduct, groupsFor, money, productPrice, sportName, equipmentInSection, searchProducts } from './catalog';
-import { footballClubs, footballProducts } from '../data/football';
+import { cricketClubs, footballClubs, schoolClubs } from '../data/shops';
 import type { Product } from '../types';
 
 function requiredProduct(id: string): Product {
@@ -18,21 +18,31 @@ describe('catalogue migration', () => {
     expect(products.filter((product) => product.club === 'east-ringwood')).toHaveLength(30);
     expect(products.filter((product) => product.club === 'altona-roosters')).toHaveLength(11);
     expect(new Set(products.map((product) => product.id)).size).toBe(products.length);
-    expect(clubs).toHaveLength(34);
+    expect(clubs).toHaveLength(63);
+    expect(clubs.filter((club) => club.previewUnavailable)).toHaveLength(0);
     expect(sports).toHaveLength(24);
   });
 });
 
-describe('football club shops', () => {
-  it('gives every club a crest and a range that can be ordered', () => {
-    for (const club of footballClubs) {
-      const range = footballProducts.filter((product) => product.club === club.id);
+describe('club and school shops', () => {
+  it('gives every shop a crest and a range that can be ordered', () => {
+    expect([footballClubs.length, cricketClubs.length, schoolClubs.length]).toEqual([27, 23, 11]);
+    for (const club of [...footballClubs, ...cricketClubs, ...schoolClubs]) {
+      const range = products.filter((product) => product.club === club.id);
       expect(club.logo, club.name).toMatch(/^assets\/club-/);
-      expect(range.length, club.name).toBeGreaterThan(2);
+      expect(range.length, club.name).toBeGreaterThan(0);
+      expect(range.length, club.name).toBeGreaterThan(club.sport === 'school' ? 0 : 2);
       for (const product of range) {
         expect(product.price, product.name).toBeGreaterThan(0);
         expect(product.image, product.name).toBeTruthy();
-        for (const option of product.options) expect(option.values.length, product.name).toBeGreaterThan(0);
+        expect(product.image, product.name).toMatch(/^assets\/products\//);
+        for (const option of product.options) {
+          expect(option.values.length, product.name).toBeGreaterThan(0);
+          for (const value of option.values) expect(value, product.name).not.toMatch(/select|choose|^size /i);
+        }
+        for (const variant of product.variantPrices ?? []) for (const [name, value] of Object.entries(variant.options)) {
+          expect(product.options.find((option) => option.name === name)?.values, product.name).toContain(value);
+        }
       }
     }
   });
