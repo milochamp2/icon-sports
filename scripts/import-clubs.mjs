@@ -9,6 +9,7 @@
 // Nothing is written if a page fails.
 import { writeFileSync } from 'node:fs';
 import { STORE, clean, get, parseDetail, parseListing, pool, tidyName } from './store.mjs';
+import { tidySizes } from './sizes.mjs';
 
 const ASSETS = new URL('../public/assets/', import.meta.url);
 
@@ -85,8 +86,6 @@ const SCHOOLS = {
 };
 
 // Each group: its store index page (for crests), output file, shops, and the fewest products that count as a good import.
-const SIZE_PLACEHOLDER = /choose|select/i;
-
 const GROUPS = {
   football: { index: 'football', out: 'football.json', shops: FOOTBALL, minimum: 150 },
   cricket: { index: 'cricket', out: 'cricket.json', shops: CRICKET, minimum: 150 },
@@ -112,42 +111,6 @@ function productName(raw, prefix) {
   return name.replace(/^./, c => c.toUpperCase());
 }
 
-// "MENS M", "kids10" and "MESN 5XL" -> "Men’s M", "Kids 10" and "Men’s 5XL".
-function sizeName(raw) {
-  let size = raw.trim().toUpperCase().replace(/^KDIS/, 'KIDS').replace(/^SIZE\s+/, '').replace(/^XX S$/, 'XXS').replace(/^SENIOR (LG|MED|S|XL)$/, (_, s) => 'SENIOR ' + ({ LG: 'L', MED: 'M' }[s] ?? s)).replace(/^MESN/, 'MENS').replace(/^(KIDS|JUNIOR|MENS|LADIES)(\d)/, '$1 $2')
-    .replace(/\bX[- ]?SMALL\b/, 'XS').replace(/\bSMALL\b/, 'S').replace(/\bMEDIUM\b/, 'M').replace(/(\d?)X[- ]?LARGE\b/, '$1XL').replace(/\bLARGE\b/, 'L').replace(/^XX S$/, 'XXS');
-  return size.replace(/^MEN'?S/, 'Men’s').replace(/^(WOMEN'?S|WOMANS)/, 'Women’s').replace(/^(KIDS|LADIES|JUNIOR|SENIOR|ADULT|YOUTH|BABY)/, word => word[0] + word.slice(1).toLowerCase());
-}
-const SIZE_GROUPS = ['Baby', 'Junior', 'Kids', 'Youth', 'Senior', 'Adult', 'Men’s', 'Women’s', 'Ladies'];
-const LETTERS = ['2XS', 'XS', 'S', 'S/M', 'M', 'L', 'L/XL', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
-function sizeRank(size) {
-  const group = SIZE_GROUPS.findIndex(name => size.startsWith(name));
-  const rest = group < 0 ? size : size.slice(SIZE_GROUPS[group].length).trim();
-  const letter = LETTERS.indexOf(rest);
-  // Letter sizes without a group sit with the men’s sizes.
-  return (group < 0 ? SIZE_GROUPS.indexOf('Men’s') : group) * 1000 + (letter < 0 ? 100 + (parseInt(rest, 10) || 0) : letter);
-}
-const isSize = value => /^(mens|mesn|men's|women|womans|kids|junior|ladies|baby|\d*x*-?(small|large)|medium)/i.test(value);
-/** Club pages file some sizes under "Name", "Colour" or "Quantity"; put them back under Size. */
-function tidySizes(detail) {
-  const misfiled = detail.options.filter(option => option.name !== 'Size' && option.values.every(isSize));
-  const hasSize = detail.options.some(option => option.name === 'Size');
-  const renamed = new Set(misfiled.map(option => option.name));
-  // The bag sets the quantity, so a "Quantity" dropdown is dropped.
-  const options = detail.options.filter(option => option.name !== 'Quantity' && !(hasSize && misfiled.includes(option))).map(option => {
-    if (option.name !== 'Size' && !misfiled.includes(option)) return option;
-    const values = [...new Set(option.values.filter(value => !SIZE_PLACEHOLDER.test(value)).map(sizeName))].sort((a, b) => sizeRank(a) - sizeRank(b));
-    return { name: 'Size', values };
-  });
-  // Prices per size, named the same way as the options above.
-  const variantPrices = detail.variants.filter(variant => !Object.values(variant.options).some(value => SIZE_PLACEHOLDER.test(value))).map(variant => ({
-    price: variant.price,
-    options: Object.fromEntries(Object.entries(variant.options).filter(([name]) => name !== 'Quantity' && !(hasSize && renamed.has(name)))
-      .map(([name, value]) => name === 'Size' || renamed.has(name) ? ['Size', sizeName(value)] : [name, value])),
-  }));
-  return { options, variantPrices };
-}
-
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(GROUPS);
 for (const groupName of wanted) {
 const { index, out, shops: CLUBS, minimum } = GROUPS[groupName] ?? {};
@@ -165,7 +128,7 @@ await pool(Object.entries(CLUBS), async ([id, [pages, prefix]]) => {
     const prices = detail.variants.map(variant => variant.price).filter(price => price > 0);
     let price = prices.length ? Math.min(...prices) : item.price;
     if (item.price > 0 && price > item.price * 2) { console.log(`  ${id}: "${item.name}" lists at $${item.price} but its sizes say $${price}; kept $${item.price}`); price = item.price; }
-    const { options, variantPrices } = tidySizes(detail);
+    const { options, variants: variantPrices } = tidySizes(detail);
     if (!(price > 0) || item.image.includes('no_image')) { console.log(`  ${id}: skipped "${item.name}" (${price > 0 ? 'no photo' : 'no price'})`); continue; }
     const name = productName(item.name, prefix);
     const key = `${name.toLowerCase()} ${price}`;

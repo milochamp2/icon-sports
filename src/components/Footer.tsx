@@ -20,7 +20,7 @@ export function Footer({ onInfo }: { onInfo: (topic: 'delivery' | 'sizing' | 'pr
         </div>
         <nav aria-label="Shop">
           <h3>Shop</h3>
-          <a href="#equipment">Sports equipment</a><a href="#equipment/afl">AFL essentials</a><a href="#clubs">Football club shops</a><a href="#teamwear">Custom teamwear</a><a href="#quote">Request a quote</a>
+          <a href="#equipment">Sports equipment</a><a href="#equipment/afl">AFL essentials</a><a href="#clubs">Club shops</a><a href="#schools">School shops</a><a href="#teamwear">Custom teamwear</a><a href="#quote">Request a quote</a>
         </nav>
         <nav aria-label="Information">
           <h3>Information</h3>

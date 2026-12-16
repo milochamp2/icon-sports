@@ -10,6 +10,8 @@ vi.mock('stripe', () => ({ default: class { constructor() { return stripe; } } }
 import { GET, POST } from './checkout';
 import { POST as checkAccount } from './account';
 
+/** A product page as the ICON store sends it. */
+const page = ({ stock, tracked }: { stock: number; tracked: 0 | 1 }) => new Response(`<input type="number" name="quantity" data-stock="${stock}" data-tracked="${tracked}" />`);
 const url = 'https://shop.example/api/checkout';
 const send = async (body: unknown, handler = POST) => {
   const response = await handler(new Request(url, { method: 'POST', body: JSON.stringify(body) }));
@@ -28,13 +30,14 @@ const onAccount = { ...order, method: 'account', accountNumber: '10021', billing
 beforeEach(() => {
   vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_abc');
   vi.stubEnv('SCHOOL_ACCOUNTS', '10021, AB-200');
+  vi.stubGlobal('fetch', vi.fn(async () => page({ stock: 0, tracked: 0 })));
   vi.spyOn(console, 'error').mockImplementation(() => {});
   stripe.checkout.sessions.create.mockResolvedValue({ url: 'https://checkout.stripe.com/pay' });
   stripe.customers.create.mockResolvedValue({ id: 'cus_1' });
   stripe.invoices.create.mockResolvedValue({ id: 'in_12345678' });
   stripe.invoices.addLines.mockResolvedValue({});
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); vi.restoreAllMocks(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); vi.restoreAllMocks(); });
 
 describe('payment status', () => {
   it('says whether Stripe is off, in test mode or live', async () => {
@@ -126,5 +129,25 @@ describe('charging a school account', () => {
     expect((await send({ accountNumber: 'DEMO1001' }, checkAccount)).body.valid).toBe(false);
     vi.stubEnv('STRIPE_SECRET_KEY', '');
     expect((await send({ accountNumber: 'demo1001' }, checkAccount)).body.valid).toBe(true);
+  });
+});
+
+describe('stock at checkout', () => {
+  const simple = { ...order, items: [{ productId: 'equipment-2471', quantity: 3, options: {}, personalisation: '' }] };
+
+  it('refuses card and account orders for more than the store has', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => page({ stock: 2, tracked: 1 })));
+    const refused = { status: 409, body: { error: 'sold-out', items: [{ name: '10 Pin Bowling Set', options: '', left: 2 }] } };
+    expect(await send(simple)).toEqual(refused);
+    expect(await send({ ...onAccount, items: simple.items })).toEqual(refused);
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+    expect(stripe.invoices.create).not.toHaveBeenCalled();
+  });
+  it('sells an item the store does not count, even when it says 0', async () => {
+    expect((await send(simple)).status).toBe(200);
+  });
+  it('still sells when the store cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('connection reset'); }));
+    expect((await send(simple)).status).toBe(200);
   });
 });

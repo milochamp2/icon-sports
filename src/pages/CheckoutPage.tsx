@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Building2, Check, ChevronDown, CircleAlert, CreditCard, Info, LoaderCircle, LockKeyhole, MapPin, PackageCheck, ShoppingBag, Truck } from 'lucide-react';
 import { asset, getProduct, money, productPrice } from '../lib/catalog';
-import { MAX_LINES, orderShipping, pickupLocation } from '../lib/order';
+import { describeLine, MAX_LINES, orderShipping, pickupLocation } from '../lib/order';
 import type { Billing, Delivery } from '../lib/order';
 import { checkAccount, confirmPayment, getPayments, sendOrder } from '../lib/payments';
 import type { Payments } from '../lib/payments';
+import { shortLines } from '../lib/stock';
+import { useStocks } from '../lib/useStock';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import '../styles/commerce.css';
@@ -14,6 +16,11 @@ type Payment = 'card' | 'account';
 type AccountCheck = 'unchecked' | 'checking' | 'valid' | 'invalid';
 
 const UNAVAILABLE = 'We couldn’t reach our payment system. Nothing has been charged. Please try again, or call 03 9873 3511.';
+
+function soldOutMessage(items: { name: string; options: string; left: number }[]): string {
+  const list = items.map(({ name, options, left }) => `${name}${options && ` (${options})`}: ${left ? `only ${left} left` : 'unavailable'}`);
+  return `Some items have just sold out. ${list.join('. ')}. Please edit your bag to carry on.`;
+}
 
 /** Set when Stripe sends the customer back after the payment page. */
 const returnedSession = () => new URLSearchParams(window.location.search).get('session_id');
@@ -105,6 +112,8 @@ export function CheckoutPage() {
   const accountInput = useRef<HTMLInputElement>(null);
   // The same order sent twice keeps the same id, so a retry can never charge twice.
   const lastRequest = useRef({ order: '', id: '' });
+  const stocks = useStocks(items.map(item => item.productId), true);
+  const soldOut = shortLines(items, stocks).map(({ line, left }) => ({ name: getProduct(line.productId)?.name ?? '', options: describeLine({ options: line.options, personalisation: '' }), left }));
   const shipping = orderShipping(items);
   const pickup = pickupLocation(items);
   const mode = typeof payments === 'object' ? payments.payments : payments;
@@ -164,6 +173,7 @@ export function CheckoutPage() {
     const form = new FormData(event.currentTarget);
     const text = (name: string) => String(form.get(name) ?? '').trim();
     if (items.length > MAX_LINES) { setError(`One order can hold ${MAX_LINES} different items. Please split this into two orders, or call us to place it.`); return; }
+    if (soldOut.length) { setError(soldOutMessage(soldOut)); return; }
     const total = (Math.round(subtotal * 100) + (delivery === 'delivery' ? shipping * 100 : 0)) / 100;
     const onAccount = payment === 'account';
     const rows: [string, string][] = [
@@ -197,6 +207,7 @@ export function CheckoutPage() {
     if ('reference' in result) finish({ kind: 'account', reference: result.reference, total: result.totalCents / 100, firstName: text('firstName'), rows });
     else if (result.error === 'invalid-account') { setAccountCheck('invalid'); accountInput.current?.focus(); }
     else if (result.error === 'payments-off' && mode === 'off') finish(demo);
+    else if (result.error === 'sold-out') setError(soldOutMessage(result.items));
     else setError(result.error === 'invalid-order' ? 'We couldn’t accept this order. Please check your bag and details, or call 03 9873 3511.' : UNAVAILABLE);
   };
 

@@ -127,6 +127,12 @@
 .commerce-detail-copy > .eyebrow { color: #0088ab; font-size: 12px; letter-spacing: .12em; line-height: 1.5; }
 .commerce-detail-copy h2 { margin: 12px 0 16px; font-family: "Barlow Condensed", sans-serif; font-size: 43px; font-weight: 700; line-height: 1.03; letter-spacing: -.01em; color: var(--ink, #0a1822); }
 .commerce-detail-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px; margin: 0 0 18px; }
+.commerce-detail-stock { margin: -10px 0 18px; }
+.commerce-detail-stock .stock { margin: 0; font-size: 14px; font-weight: 600; }
+.commerce-detail-soldout { margin: 12px 0 0; font-size: 14px; line-height: 1.55; }
+.commerce-detail-soldout a { text-decoration: underline; }
+.commerce-cart-short { margin: 4px 0; font-size: 13px; line-height: 1.5; font-weight: 600; color: #b3261e; }
+.commerce-add-button:disabled, .commerce-cart-summary .btn:disabled { background: #e3e9ec; border-color: #e3e9ec; color: #55646d; cursor: not-allowed; }
 .commerce-detail-price strong { font-size: 29px; font-weight: 750; letter-spacing: -.035em; }
 .commerce-detail-price > span { font-size: 12px; color: var(--muted, #65727c); }
 .commerce-detail-description { margin: 0 0 24px; font-size: 16px; color: #61707b; line-height: 1.65; }

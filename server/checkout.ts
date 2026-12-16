@@ -9,9 +9,14 @@ import Stripe from 'stripe';
 import { money } from '../src/lib/catalog';
 import { describeLine, orderShipping, priceOrder } from '../src/lib/order';
 import type { AccountRequest, OrderRequest, PricedLine } from '../src/lib/order';
+import { shortLines } from '../src/lib/stock';
 import { DEMO_ACCOUNT, demoAccountWorks, isSchoolAccount } from './accounts';
+import { readStock } from './store-stock';
 
 const INVOICE_DUE_DAYS = 30;
+/** If the store has not said an item is sold out by then, the order goes ahead. */
+const STOCK_CHECK_MS = 6000;
+const STOCK_CHECKS_AT_ONCE = 6;
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -41,6 +46,18 @@ function readOrder(body: Record<string, any>): Order | null {
   const shippingCents = address ? orderShipping(lines.map(line => ({ productId: line.product.id }))) * 100 : 0;
   const totalCents = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, shippingCents);
   return { lines, delivery: body.delivery, customer, address, shippingCents, totalCents };
+}
+
+/** Items the store has too few of, such as { name: 'Club hoodie', options: 'Size: Small', left: 0 }. */
+async function soldOutItems(lines: PricedLine[]) {
+  const signal = AbortSignal.timeout(STOCK_CHECK_MS);
+  const waiting = [...new Set(lines.map(line => line.product.id))];
+  const stocks: Parameters<typeof shortLines>[1] = {};
+  await Promise.all(Array.from({ length: STOCK_CHECKS_AT_ONCE }, async () => {
+    for (let id = waiting.shift(); id; id = waiting.shift()) stocks[id] = await readStock(id, signal);
+  }));
+  return shortLines(lines.map(line => ({ ...line, productId: line.product.id })), stocks)
+    .map(({ line, left }) => ({ name: line.product.name, options: describeLine({ options: line.options, personalisation: '' }), left }));
 }
 
 const fullName = ({ customer }: Order) => `${customer.firstName} ${customer.lastName}`;
@@ -89,6 +106,8 @@ async function chargeToAccount(client: Stripe | null, order: Order, body: Record
   if (!isSchoolAccount(account.accountNumber)) return json({ error: 'invalid-account' }, 422);
   if (!account.organisation || !isEmail(account.accountsEmail) || (account.billing === 'Purchase order' && !account.poNumber)) return json({ error: 'invalid-order' }, 400);
   if (!client) return json({ error: 'payments-off' }, 503);
+  const soldOut = await soldOutItems(order.lines);
+  if (soldOut.length) return json({ error: 'sold-out', items: soldOut }, 409);
 
   const key = (step: string) => idempotencyKey ? { idempotencyKey: `${idempotencyKey}-${step}` } : undefined;
   const metadata = { ...orderNotes(order), account_number: account.accountNumber };
@@ -148,6 +167,8 @@ export async function POST(request: Request): Promise<Response> {
   try {
     if (body.method === 'account') return await chargeToAccount(client, order, body, idempotencyKey);
     if (!client) return json({ error: 'payments-off' }, 503);
+    const soldOut = await soldOutItems(order.lines);
+    if (soldOut.length) return json({ error: 'sold-out', items: soldOut }, 409);
     return await payByCard(client, order, siteOrigin(request), idempotencyKey);
   } catch (error) {
     console.error('Stripe could not take the order', error);

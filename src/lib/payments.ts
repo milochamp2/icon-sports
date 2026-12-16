@@ -9,6 +9,7 @@ export interface Payments {
 export type OrderResult =
   | { url: string }
   | { reference: string; totalCents: number }
+  | { error: 'sold-out'; items: { name: string; options: string; left: number }[] }
   | { error: 'invalid-account' | 'invalid-order' | 'payments-off' | 'unavailable' };
 
 export type PaymentResult = { paid: true; reference: string; totalCents: number } | { paid: false };

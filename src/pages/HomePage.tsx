@@ -31,7 +31,7 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
         <div className="hero-eyebrow"><span /> EQUIPPED FOR EVERY MOMENT</div>
         <h1 id="hero-title"><span>Your team.</span><span>Your colours.</span><span className="hero-accent">Your edge<span className="period">.</span></span></h1>
         <p>For the training nights. The big games.<br />The teams that feel like family.<br /><strong>We’re in your corner.</strong></p>
-        <div className="hero-buttons"><a href="#equipment" className="btn btn-primary">Shop sports equipment</a><a href="#clubs" className="btn btn-glass">Find your club shop</a></div>
+        <div className="hero-buttons"><a href="#equipment" className="btn btn-primary">Shop sports equipment</a><a href="#clubs" className="btn btn-glass">Club shops</a><a href="#schools" className="btn btn-glass">School shops</a></div>
         <div className="hero-footer"><button className="hero-scroll" onClick={goToSports}><span className="scroll-circle"><ChevronDown size={18} /></span>EXPLORE YOUR GAME</button><span className="hero-location">MELBOURNE, AUSTRALIA<span>LOCAL KNOWLEDGE. EVERY LEVEL.</span></span></div>
       </div>
       <div className="hero-side-note" aria-hidden="true">PREPARE. PERFORM. REPEAT.</div>

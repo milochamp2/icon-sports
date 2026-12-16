@@ -7,10 +7,10 @@ export default defineConfig({
   plugins: [{
     name: 'catalogue-prices-only',
     enforce: 'pre',
-    // The server needs names, options and prices, not photos and descriptions.
+    // The server needs names, options, prices and store links, not photos and descriptions.
     transform(code, id) {
       if (!/src[\\/]data[\\/]\w+\.json$/.test(id)) return;
-      const trim = (key: string, value: unknown) => ['image', 'description', 'source', 'logo', 'sizeGuide'].includes(key) ? '' : value;
+      const trim = (key: string, value: unknown) => ['image', 'description', 'logo', 'sizeGuide'].includes(key) ? '' : value;
       return { code: JSON.stringify(JSON.parse(code), trim), map: null };
     },
   }],
@@ -21,7 +21,7 @@ export default defineConfig({
     target: 'node22',
     minify: false,
     rollupOptions: {
-      input: { checkout: 'server/checkout.ts', account: 'server/account.ts' },
+      input: { checkout: 'server/checkout.ts', account: 'server/account.ts', stock: 'server/stock.ts' },
       // Files starting with "_" are not turned into functions.
       output: { entryFileNames: '[name].js', chunkFileNames: '_[name].js' },
     },

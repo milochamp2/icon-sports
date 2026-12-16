@@ -1,5 +1,7 @@
 // Reads the public pages of the current ICON store. Shared by the import scripts.
 
+import { tidySizes } from './sizes.mjs';
+
 export const STORE = 'https://melbourne.icon-sports.com.au';
 const CONCURRENCY = 3;
 
@@ -70,7 +72,7 @@ export function parseListing(html) {
   });
 }
 
-export function parseDetail(html, priceOf = withGst) {
+function parseOptions(html) {
   const options = [...html.matchAll(/<select[^>]*variant-select[^>]*data-attribute="([^"]*)"[^>]*>([\s\S]*?)<\/select>/g)].map(([, key, body]) => ({
     key,
     // Some products leave their only dropdown unnamed; it is always the size.
@@ -82,17 +84,53 @@ export function parseDetail(html, priceOf = withGst) {
   for (const option of options) {
     if (option.name === 'Custom' && !options.some(other => other.name === 'Size') && option.values.every(value => SIZE_ORDER.includes(value.label))) option.name = 'Size';
   }
+  return options;
+}
+
+function variantData(html) {
   const raw = html.match(/var variant_data = (\{.*?\});<\/script>/)?.[1];
-  const prices = raw ? JSON.parse(raw).prices ?? {} : {};
-  const variants = Object.entries(prices).flatMap(([key, data]) => {
-    const picked = Object.fromEntries(key.split(',').map(part => part.split('~')));
-    const chosen = {};
-    for (const option of options) {
-      const label = option.values.find(value => value.key === picked[option.key])?.label;
-      if (!label) return [];
-      chosen[option.name] = label;
-    }
-    return options.length ? [{ options: chosen, price: priceOf(Number(data.ex_vat_price) || 0) }] : [];
+  return raw ? JSON.parse(raw) : {};
+}
+
+// "size~small,colour~red" -> { Size: 'Small', Colour: 'Red' }, or null if it is not a full choice.
+function chosenOptions(key, options) {
+  const picked = Object.fromEntries(key.split(',').map(part => part.split('~')));
+  const chosen = {};
+  for (const option of options) {
+    const label = option.values.find(value => value.key === picked[option.key])?.label;
+    if (!label) return null;
+    chosen[option.name] = label;
+  }
+  return options.length ? chosen : null;
+}
+
+/**
+ * Reads a product page's stock, or returns null if the page does not sell a product.
+ * The store only counts stock when "tracked" is on. With it off, a 0 means nothing and the item is still sold.
+ * Club and school pages (`club`) get the same size names as the imported products.
+ */
+export function parseStock(html, club = false) {
+  const input = html.match(/<input[^>]*name="quantity"[^>]*>/)?.[0];
+  // A sold-out page swaps the quantity box for "Out of stock."
+  const soldOut = !input && /class="add-to-basket-out-of-stock-message">\s*Out of stock/i.test(html);
+  const tracked = input?.match(/data-tracked="([^"]*)"/)?.[1];
+  if (!soldOut && tracked === undefined) return null;
+  if (!soldOut && tracked !== '1') return { state: 'untracked' };
+  const count = value => value === '' || value == null || !Number.isFinite(Number(value)) ? null : Math.max(0, Number(value));
+  const options = parseOptions(html);
+  let variants = Object.entries(variantData(html).stocks ?? {}).flatMap(([key, value]) => {
+    const chosen = chosenOptions(key, options);
+    return chosen ? [{ options: chosen, left: count(value) }] : [];
+  });
+  if (club) variants = tidySizes({ options: options.map(option => ({ name: option.name, values: option.values.map(value => value.label) })), variants }).variants;
+  return { state: 'tracked', left: soldOut && !variants.length ? 0 : options.length ? null : count(input?.match(/data-stock="([^"]*)"/)?.[1]), variants };
+}
+
+export function parseDetail(html, priceOf = withGst) {
+  const options = parseOptions(html);
+  const variants = Object.entries(variantData(html).prices ?? {}).flatMap(([key, data]) => {
+    const chosen = chosenOptions(key, options);
+    return chosen ? [{ options: chosen, price: priceOf(Number(data.ex_vat_price) || 0) }] : [];
   });
   const start = html.indexOf('id="row-product-description-default"');
   const end = html.indexOf('container-fluid-product-', start);

@@ -3,8 +3,11 @@ import type { FormEvent } from 'react';
 import { Check, ChevronDown, Minus, Plus, Ruler, ShoppingBag, Truck } from 'lucide-react';
 import type { Product } from '../types';
 import { asset, categoryName, getClub, money, productPrice, sportName } from '../lib/catalog';
+import { isSoldOut, stockLeft } from '../lib/stock';
+import { useStock } from '../lib/useStock';
 import { useCart } from '../context/CartContext';
 import { Modal } from './Modal';
+import { StockStatus } from './StockStatus';
 import '../styles/commerce.css';
 
 export interface ProductDetailProps {
@@ -33,6 +36,9 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
 
   const club = product?.club ? getClub(product.club) : undefined;
   const unitPrice = product ? productPrice(product, options, personalisation) : 0;
+  const stock = useStock(product?.id, true);
+  const soldOut = isSoldOut(stock, options);
+  const most = stockLeft(stock, options) || 99;
   const personalisationPrice = product?.personalisationPrice ?? 5;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -56,6 +62,7 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
             <div className="commerce-detail-price" aria-live="polite">
               {product.price > 0 ? <><strong>{product.priceFrom && product.options.some(option => !options[option.name]) ? 'From ' : ''}{money(unitPrice)}</strong><span>AUD incl. GST</span></> : <strong>Price on request</strong>}
             </div>
+            <div className="commerce-detail-stock" aria-live="polite"><StockStatus stock={stock} options={options} /></div>
             {(club || product.description) && <p className="commerce-detail-description">{product.description || 'Get your team game ready. Choose your options and add this essential to your kit.'}</p>}
             {product.price <= 0 ? <a href="#quote?type=equipment" className="btn btn-dark" onClick={onClose}>Request a price</a> : <form onSubmit={submit} className="commerce-product-form">
               <div className="commerce-option-grid">
@@ -71,7 +78,7 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                         required
                       >
                         {option.values.length > 1 && <option value="">Select {option.name.toLowerCase()}</option>}
-                        {option.values.map(value => <option key={value} value={value}>{value}</option>)}
+                        {option.values.map(value => { const out = isSoldOut(stock, { ...options, [option.name]: value }); return <option key={value} value={value} disabled={out}>{value}{out && ' (unavailable)'}</option>; })}
                       </select>
                       <ChevronDown size={16} aria-hidden="true" />
                     </div>
@@ -101,17 +108,18 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                     type="number"
                     name="quantity"
                     min={1}
-                    max={99}
+                    max={most}
                     step={1}
                     value={quantity}
                     onChange={event => { setQuantity(event.target.value === '' ? 1 : Number(event.target.value)); setAdded(false); }}
                     aria-label="Quantity"
                     required
                   />
-                  <button type="button" onClick={() => setQuantity(value => Math.min(99, value + 1))} disabled={quantity >= 99} aria-label="Increase quantity"><Plus size={16} /></button>
+                  <button type="button" onClick={() => setQuantity(value => Math.min(most, value + 1))} disabled={quantity >= most} aria-label="Increase quantity"><Plus size={16} /></button>
                 </div>
-                <button type="submit" className="btn btn-dark commerce-add-button"><ShoppingBag size={18} aria-hidden="true" />Add to bag{quantity > 1 && <span> · {money(Math.round(unitPrice * 100) * quantity / 100)}</span>}</button>
+                <button type="submit" className="btn btn-dark commerce-add-button" disabled={soldOut}><ShoppingBag size={18} aria-hidden="true" />{soldOut ? 'Unavailable' : 'Add to bag'}{!soldOut && quantity > 1 && <span> · {money(Math.round(unitPrice * 100) * quantity / 100)}</span>}</button>
               </div>
+              {soldOut && <p className="commerce-detail-soldout">This one is out of stock. <a href="#contact" onClick={onClose}>Ask us when it’s back</a> or call <a href="tel:0398733511">03 9873 3511</a>.</p>}
               {added && (
                 <div className="commerce-added" role="status">
                   <Check size={19} aria-hidden="true" />
