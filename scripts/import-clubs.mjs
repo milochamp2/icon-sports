@@ -1,7 +1,7 @@
-// Refreshes the club and school shops from the current ICON store:
-// src/data/football.json, cricket.json and schools.json.
+// Refreshes the club and school shops from the current ICON store into src/data:
+// football, cricket, basketball, netball, more (other sports) and schools.
 //
-//   npm run import:clubs              all three
+//   npm run import:clubs              all of them
 //   npm run import:clubs -- schools   just one group
 //
 // Also saves each crest to public/assets. Prices are kept exactly as the club page
@@ -71,6 +71,33 @@ const CRICKET = {
   'wurruk-cc': [['wurruk-cc'], /^wurruk (cc|cricket club)/i],
 };
 
+const BASKETBALL = {
+  'lakers-bc': [['lakers-basketball-club'], /^(mlbc )?lakers/i],
+  'rowville-rockets-bc': [['rowville-rockets-basketball-club'], /^rowville rockets/i],
+  'yarra-panthers-bc': [['yarra-panthers-basketball-club'], /^yarra panthers/i],
+  'heat-bc': [['heat-basketball-club'], /^heat(?= )/i],
+};
+
+const NETBALL = {
+  'coldstream-nc': [['coldstream-netball-club'], /^coldstream netball( l?club| lcub)?/i],
+  'healesville-na': [['healesville-netball-association'], /^healesville netball association/i],
+  'spj-stars-nc': [['spj-stars-netball-club'], /^spj stars netball club( club)?/i],
+  'st-thomas-nc': [['st-thomas-netball-club'], /^st thomas( blackburn| netball club)?/i],
+  'upper-yarra-na': [['uyna'], /^uyna/i],
+  'wantirna-south-nc': [['wantirna-south-netball-club'], /^wantirna south netball club/i],
+};
+
+// Sports with one or two clubs each. Their sport is set in src/data/shops.ts.
+const MORE = {
+  'sfnl-umpires': [['southern-football-netball-umpire-assocation'], /^sfnlua/i],
+  'mines-hockey-club': [['mines-hockey-club'], /^mines hockey( club)?/i],
+  'sale-baseball-club': [['sale-baseball-club'], /^sale baseball club/i],
+  'langwarrin-tennis-club': [['langwarrin-tennis-club-xn0ujm'], /^langwarrin tennis club/i],
+  'langwarrin-running-club': [['langwarrin-running-club'], /^langwarrin rc/i],
+  'crossfit-bayswater': [['crossfit-bayswater'], /^crossfit bayswater/i],
+  'hyperfit': [['hyperfit'], /^hyperfit/i],
+};
+
 const SCHOOLS = {
   'badger-creek-ps': [['badger-creek-primary-school', 'badger-creek-primary-school-staff'], /^badger creek (ps|primary school)/i],
   'bayswater-sc': [['bayswater-sc'], /^bayswater (sc|secondary college)/i],
@@ -89,11 +116,19 @@ const SCHOOLS = {
 const GROUPS = {
   football: { index: 'football', out: 'football.json', shops: FOOTBALL, minimum: 150 },
   cricket: { index: 'cricket', out: 'cricket.json', shops: CRICKET, minimum: 150 },
+  basketball: { index: 'basketball-2', out: 'basketball.json', shops: BASKETBALL, minimum: 50 },
+  netball: { index: 'netball', out: 'netball.json', shops: NETBALL, minimum: 35 },
+  // The store files these under its cricket and football pages.
+  more: { index: ['cricket', 'football'], out: 'more-clubs.json', shops: MORE, minimum: 50 },
   schools: { index: 'schools', out: 'schools.json', shops: SCHOOLS, minimum: 20 },
 };
 
-// The store's listing for this club is a poster, so its crest was cut out by hand.
-const KEEP_CREST = { 'emerald-fnc': 'club-emerald-fnc-crest.png' };
+// The store shows a poster or nothing for these clubs, so their crests were cut out by hand.
+const KEEP_CREST = {
+  'emerald-fnc': 'club-emerald-fnc-crest.png',
+  'coldstream-nc': 'club-coldstream-nc-crest.png', 'spj-stars-nc': 'club-spj-stars-nc-crest.png',
+  'sale-baseball-club': 'club-sale-baseball-club-crest.png', 'langwarrin-running-club': 'club-langwarrin-running-club-crest.png',
+};
 
 const FIXES = [
   [/\*+\s*new (fabric|item)\s*\*+|\bnew item\b/gi, ' '], [/lone sleeve/gi, 'Long Sleeve'], [/\bl\/sleeve\b|\bls$/gi, 'Long Sleeve'], [/floopy/gi, 'Floppy'], [/benaie/gi, 'Beanie'], [/\s+koji\b|coming soon/gi, ' '], [/^\s*(mt evelyn|mooroolbark|balwyn)\s+/i, ' '], [/^(senior)\s+-\s+/i, '$1 '], [/revers[ai]+ble/gi, 'Reversible'], [/!+/g, ' '], [/([a-z])(1\/4)/gi, '$1 $2'],
@@ -107,7 +142,7 @@ function productName(raw, prefix) {
   let name = clean(raw).replace(/^[\s*]+/, '').replace(prefix, '');
   for (const [pattern, value] of FIXES) name = name.replace(pattern, value);
   name = name.replace(/\s+/g, ' ').replace(/^[\s\-–:/.]+|[\s\-–:/.]+$/g, '');
-  name = tidyName(name.toUpperCase()).replace(/^As Colour/, 'AS Colour').replace(/\bFnc\b/g, 'FNC').replace(/\bTshirt/g, 'T-Shirt').replace(/\b(\d)XL/gi, '$1XL');
+  name = tidyName(name.toUpperCase()).replace(/^As Colour/, 'AS Colour').replace(/\bFnc\b/g, 'FNC').replace(/\bTshirt/g, 'T-Shirt').replace(/\b(\d)XL/gi, '$1XL').replace(/\b(\d) ?INCH\b/gi, '$1 Inch').replace(/"?\bOg\b"?/, 'OG');
   return name.replace(/^./, c => c.toUpperCase());
 }
 
@@ -116,14 +151,15 @@ for (const groupName of wanted) {
 const { index, out, shops: CLUBS, minimum } = GROUPS[groupName] ?? {};
 if (!CLUBS) throw new Error(`Unknown group "${groupName}". Choose from: ${Object.keys(GROUPS).join(', ')}`);
 console.log(`\n${groupName}`);
-const crests = new Map([...(await get(`${STORE}/${index}`)).matchAll(/<a[^>]+href="\/([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S]){0,900}?<img[^>]+src="([^"]+)"/g)].map(match => [match[1], match[2]]));
+const indexPages = (await Promise.all([index].flat().map(page => get(`${STORE}/${page}`)))).join('');
+const crests = new Map([...indexPages.matchAll(/<a[^>]+href="\/([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S]){0,900}?<img[^>]+src="([^"]+)"/g)].map(match => [match[1], match[2]]));
 
 const clubs = [];
 await pool(Object.entries(CLUBS), async ([id, [pages, prefix]]) => {
   const products = new Map();
   let sizeGuide = '';
   for (const page of pages) for (const item of parseListing(await get(`${STORE}/${page}`))) {
-    if (/size (chart|guide)/i.test(item.name)) { sizeGuide ||= item.image; continue; }
+    if (/size (chart|guide)s?/i.test(item.name)) { sizeGuide ||= item.image; continue; }
     const detail = parseDetail(await get(item.url), price => price);
     const prices = detail.variants.map(variant => variant.price).filter(price => price > 0);
     let price = prices.length ? Math.min(...prices) : item.price;

@@ -1,6 +1,6 @@
 // The supplied ICON storefront catalogue, preserved as typed editable data.
 import { categories, equipment } from './equipment';
-import { cricketClubs, cricketProducts, footballClubs, footballProducts, schoolClubs, schoolProducts } from './shops';
+import { cricketClubs, cricketProducts, footballClubs, footballProducts, otherClubProducts, otherClubs, schoolClubs, schoolProducts } from './shops';
 import type { Club, Product, Sport, StoreContacts, StoreData } from '../types';
 
 export type { Category, Club, Product, ProductOption, ProductVariantPrice, Sport } from '../types';
@@ -1745,7 +1745,7 @@ const clubProducts: Product[] = [
 ];
 
 /** Club and school kit plus the full equipment range. */
-export const products: Product[] = [...footballProducts, ...clubProducts, ...cricketProducts, ...schoolProducts, ...equipment];
+export const products: Product[] = [...footballProducts, ...clubProducts, ...cricketProducts, ...otherClubProducts, ...schoolProducts, ...equipment];
 
 export const clubs: Club[] = [
   ...footballClubs,
@@ -1777,6 +1777,7 @@ export const clubs: Club[] = [
     "shippingPrice": 15
   },
   ...cricketClubs,
+  ...otherClubs,
   ...schoolClubs,
 ];
 

@@ -1,0 +1,126 @@
+/* In-house printing */
+.garment{display:block;width:100%;height:100%}
+.print-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:590px;background:var(--navy);color:#fff;overflow:hidden}
+.print-hero>img{position:absolute;inset:0 0 0 34%;z-index:-2;width:66%;height:100%;object-fit:cover}
+.print-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--navy) 34%,#071825b8 56%,#07182526 100%)}
+.print-hero-copy{padding-block:64px}
+.print-hero .eyebrow{color:var(--brand)}
+.print-hero h1{margin:16px 0 22px;color:#fff;font-size:clamp(64px,8vw,112px);line-height:.9;text-transform:uppercase}
+.print-hero h1 span{color:var(--brand)}
+.print-hero p{max-width:430px;color:#d3dee4;font-size:17px;line-height:1.65}
+.print-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.print-actions .btn{margin:0}
+.print-points{border-bottom:1px solid var(--line)}
+.print-points ul{list-style:none;margin-block:0;padding:26px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.print-points li{display:flex;align-items:center;gap:13px}
+.print-points svg{flex:0 0 auto;color:#007d9f}
+.print-points strong{display:block;font-size:15px;line-height:1.35}
+.print-points small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--muted)}
+
+.print-garment-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.print-garment-grid button{display:flex;flex-direction:column;width:100%;height:100%;padding:0 0 4px;background:none;text-align:left}
+.print-garment-art{display:block;aspect-ratio:1/1.12;width:100%;margin-bottom:14px;padding:20px 14px;background:#e9eef0;transition:background .18s}
+.print-garment-grid button:hover .print-garment-art{background:#d5eef5}
+.print-garment-grid strong{font-family:var(--font-display);font-size:24px;line-height:1.1;text-transform:uppercase}
+.print-garment-grid small{margin-top:5px;font-size:14px;line-height:1.45;color:var(--muted)}
+.print-garment-go{margin-top:auto;padding-top:10px;font-size:14px;font-weight:700;color:#00769a}
+
+.print-work{padding:88px 0;background:var(--navy);color:#fff}
+.print-work .section-title{color:#fff}
+.print-work .eyebrow{color:var(--brand)}
+.print-work-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.print-work-grid li{position:relative;aspect-ratio:1;overflow:hidden;background:#0d2230}
+.print-work-grid li.is-wide{grid-column:span 2;aspect-ratio:auto}
+.print-work-grid img{width:100%;height:100%;object-fit:cover}
+.print-work-grid li.is-wide img{position:absolute;inset:0}
+.print-work-grid span{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 13px;background:linear-gradient(transparent,#071825e0);font-family:var(--font-display);font-size:23px;line-height:1.1;text-transform:uppercase}
+
+.print-enquiry{scroll-margin-top:80px}
+.print-designer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:60px;align-items:start}
+.print-stage{position:sticky;top:130px;padding:34px 30px 22px;background:#e9eef0;text-align:center}
+.print-stage .garment{height:min(52vh,500px)}
+.print-stage p{margin-top:14px;font-size:14px;line-height:1.5;color:#4d5d66;overflow-wrap:anywhere}
+.print-form{display:grid;gap:24px}
+.print-form[hidden]{display:none}
+.print-form h2,.print-result h2{margin-top:8px;font-size:clamp(40px,4.4vw,58px);line-height:1;text-transform:uppercase}
+.print-form fieldset{min-width:0;margin:0;padding:0;border:0}
+.print-form legend{margin-bottom:10px;padding:0;font-size:15px;font-weight:700}
+.print-choices,.print-swatches{display:flex;flex-wrap:wrap;gap:9px}
+.print-choices button{min-height:44px;padding:0 16px;border:1px solid #c3cfd5;border-radius:3px;background:#fff;font-size:15px}
+.print-choices button:hover{border-color:var(--ink)}
+.print-choices button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.print-swatches button{width:44px;height:44px;padding:0;border:1px solid #00000030;border-radius:50%}
+.print-swatches button[aria-pressed=true]{outline:3px solid var(--brand);outline-offset:2px}
+.print-upload label{position:relative;display:flex;align-items:center;gap:18px;padding:22px;border:2px dashed #8fb9c6;border-radius:4px;background:#f1fafc;cursor:pointer}
+.print-upload label:hover,.print-upload label:focus-within{border-color:#007d9f;background:#e5f6fa}
+.print-upload label svg{flex:0 0 auto;color:#007d9f}
+.print-upload strong{display:block;font-size:17px}
+.print-upload small{display:block;margin-top:3px;font-size:14px;line-height:1.5;color:#4d5d66}
+.print-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.print-file{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid #9fd0b4;border-radius:4px;background:#f0faf4}
+.print-file>svg{flex:0 0 auto;color:#17693c}
+.print-file span{flex:1;min-width:0}
+.print-file strong{overflow-wrap:anywhere;font-size:15px}
+.print-file button{display:grid;place-items:center;width:44px;height:44px;padding:0;background:none}
+.print-fields{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.print-fields label{display:grid;gap:7px;align-content:start;font-size:14px;font-weight:700}
+.print-fields .is-wide{grid-column:1/-1}
+.print-fields label input,.print-fields textarea{width:100%;min-width:0;min-height:48px;padding:11px 13px;border:1px solid #c3cfd5;border-radius:3px;background:#fff;color:var(--ink);font-size:16px;font-weight:400}
+.print-fields textarea{resize:vertical;line-height:1.5}
+.print-fields :is(input,textarea):focus{outline:3px solid #00acd850;border-color:#007d9f}
+.print-trap{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.print-error{display:flex;gap:9px;margin-top:10px;font-size:15px;line-height:1.5;color:#b3261e}
+.print-error svg{flex:0 0 auto;margin-top:3px}
+.print-error a{text-decoration:underline}
+.print-form .print-actions{margin-top:0}
+.print-spinner{animation:print-spin .9s linear infinite}
+@keyframes print-spin{to{transform:rotate(1turn)}}
+.print-result{padding:26px 0;outline:0}
+.print-result-icon{display:grid;place-items:center;width:64px;height:64px;margin-bottom:20px;border-radius:50%;background:var(--brand);color:#031e2a}
+.print-result p{margin:14px 0 24px;font-size:17px;line-height:1.65;overflow-wrap:anywhere}
+.print-result .print-actions{margin-top:0}
+.print-result .print-note{margin:16px 0 0;font-size:14px;color:var(--muted)}
+
+/* Printing on the home page */
+.home-print{background:var(--navy);color:#fff}
+.home-print>.container{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:60px;align-items:center;padding-block:84px}
+.home-print .eyebrow{color:var(--brand)}
+.home-print .section-title{margin-top:12px;color:#fff}
+.home-print p{max-width:460px;margin-top:18px;color:#c3d1d9;font-size:17px;line-height:1.65}
+.home-print-photos{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:430px}
+.home-print-photos img{width:100%;height:100%;min-height:0;object-fit:cover}
+.home-print-photos img:first-child{grid-row:1/3}
+
+@media(max-width:1180px){.print-garment-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}.print-points ul{grid-template-columns:1fr 1fr}}
+@media(max-width:980px){
+  .print-designer,.home-print>.container{grid-template-columns:1fr;gap:34px}
+  .print-stage{position:static}
+  .print-stage .garment{height:320px}
+  .print-work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .print-work-grid li.is-wide{aspect-ratio:16/9}
+}
+@media(max-width:680px){
+  .print-hero{align-items:flex-end;min-height:600px}
+  .print-hero>img{inset:0;width:100%}
+  .print-hero:before{background:linear-gradient(0deg,var(--navy) 40%,#07182500 95%)}
+  .print-hero-copy{padding-block:200px 36px}
+  .print-hero h1{font-size:62px}
+  .print-points ul{grid-template-columns:1fr;gap:16px}
+  .print-garment-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+  .print-work-grid{gap:12px}
+  .print-work{padding:56px 0}
+  .print-work-grid span{font-size:19px;padding-inline:11px}
+  .print-stage{margin-inline:-20px;padding:22px 20px 16px}
+  .print-stage .garment{height:280px}
+  .print-fields{grid-template-columns:1fr}
+  .print-choices button{padding-inline:13px}
+  .print-form .print-actions .btn{flex:1 1 100%;justify-content:center}
+  .home-print>.container{padding-block:56px}
+  .home-print-photos{height:300px}
+}
+@media(prefers-reduced-motion:reduce){.print-spinner{animation:none}}
+@media(max-width:980px){
+  .print-garments .section-heading{display:block}
+  .print-garments .heading-aside{display:block;max-width:none;margin-top:16px}
+  .print-garments .heading-aside p{max-width:520px;margin-bottom:12px}
+}

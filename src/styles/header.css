@@ -36,16 +36,21 @@ html{scroll-padding-top:136px}
 .header-nav li.has-full-menu{position:static}
 .header-menu.is-full{width:min(1000px,100%)}
 .header-menu.is-full>div{columns:4;column-gap:26px}
-.header-menu.is-grouped{width:min(1000px,100%)}
-.header-menu-sections{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding:0 22px 12px}
+.header-menu.is-grouped{width:min(1240px,100%)}
+.header-menu-sections{display:grid;grid-template-columns:2.1fr 2.1fr 1fr 1.2fr;grid-template-rows:auto 1fr;gap:20px 28px;padding:0 22px 12px}
 .header-menu-sections h3{margin:0 0 6px;font-family:var(--font-body,inherit);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.header-menu-sections section>div{columns:2;column-gap:22px}
+.header-menu-sections section:nth-child(-n+2){grid-row:1/3}
+.header-menu-sections section:nth-child(-n+2)>div{columns:2;column-gap:20px}
+.header-menu-sections section:nth-child(3),.header-menu-sections section:nth-child(4){grid-column:3}
+.header-menu-sections section:last-child{grid-column:4;grid-row:1/3}
+.header-menu-sections h3{line-height:22px;color:#00769a}
+.header-menu-sections h3 a{padding:0;font-size:inherit;line-height:inherit;color:inherit}
 .header-menu a{display:block;padding:7px 0;font-size:14px;line-height:1.4;break-inside:avoid}
 .header-menu a:hover{color:#007d9f}
 .header-menu .header-menu-all{padding:13px 22px;border-top:1px solid var(--line);font-weight:700}
 
 @media(max-width:1120px){.header-top{gap:22px}.header-links{gap:18px}.header-nav ul{gap:8px}}
-@media(max-width:1180px){.header-links a[href="#teamwear"]{display:none}}
+@media(max-width:1180px){.header-links :is(a[href="#teamwear"],a[href="#contact"]){display:none}}
 @media(max-width:980px){
   html{scroll-padding-top:130px}
   .header-nav,.header-phone{display:none}

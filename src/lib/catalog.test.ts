@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clubs, products, sports } from '../data/catalog';
 import { categories, equipmentType } from '../data/equipment';
 import { asset, equipmentFor, getProduct, groupsFor, money, productPrice, sportName, equipmentInSection, searchProducts } from './catalog';
-import { cricketClubs, footballClubs, schoolClubs } from '../data/shops';
+import { clubSports } from '../data/club-sports';
+import { cricketClubs, footballClubs, isSchool, otherClubs, schoolClubs } from '../data/shops';
 import type { Product } from '../types';
 
 function requiredProduct(id: string): Product {
@@ -18,16 +19,21 @@ describe('catalogue migration', () => {
     expect(products.filter((product) => product.club === 'east-ringwood')).toHaveLength(30);
     expect(products.filter((product) => product.club === 'altona-roosters')).toHaveLength(11);
     expect(new Set(products.map((product) => product.id)).size).toBe(products.length);
-    expect(clubs).toHaveLength(63);
+    expect(clubs).toHaveLength(80);
     expect(clubs.filter((club) => club.previewUnavailable)).toHaveLength(0);
     expect(sports).toHaveLength(24);
   });
 });
 
 describe('club and school shops', () => {
+  it('puts every club shop in one sport section', () => {
+    const listed = clubSports.flatMap((section) => section.clubs.map((club) => club.id)).sort();
+    expect(listed).toEqual(clubs.filter((club) => !isSchool(club)).map((club) => club.id).sort());
+    expect(clubSports.slice(0, 4).map((section) => [section.name, section.clubs.length])).toEqual([['Football', 28], ['Cricket', 24], ['Basketball', 4], ['Netball', 6]]);
+  });
   it('gives every shop a crest and a range that can be ordered', () => {
     expect([footballClubs.length, cricketClubs.length, schoolClubs.length]).toEqual([27, 23, 11]);
-    for (const club of [...footballClubs, ...cricketClubs, ...schoolClubs]) {
+    for (const club of [...footballClubs, ...cricketClubs, ...otherClubs, ...schoolClubs]) {
       const range = products.filter((product) => product.club === club.id);
       expect(club.logo, club.name).toMatch(/^assets\/club-/);
       expect(range.length, club.name).toBeGreaterThan(0);

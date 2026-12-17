@@ -18,6 +18,7 @@ import { ClubPage } from './pages/ClubPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { TeamwearPage } from './pages/TeamwearPage';
 import { QuotePage } from './pages/QuotePage';
+import { PrintingPage } from './pages/PrintingPage';
 import { ContactPage } from './pages/ContactPage';
 import { LoginPage } from './pages/LoginPage';
 import './styles/info.css';
@@ -61,7 +62,7 @@ export default function App() {
 
   useEffect(() => {
     setSelectedProduct(null); setCartOpen(false); setSearchOpen(false); setInfo(null);
-    const title = ({ home: 'Made for your game', equipment: 'Sports equipment', clubs: 'Find your club', schools: 'School shops', club: 'Your club shop', teamwear: 'Custom teamwear', quote: 'Get a quote', contact: 'Meet your local team', checkout: 'Checkout', login: 'Log in or register', product: routedProduct?.name ?? 'Product' } as Record<string, string>)[route] ?? 'Page not found';
+    const title = ({ home: 'Made for your game', equipment: 'Sports equipment', clubs: 'Find your club', schools: 'School shops', club: 'Your club shop', teamwear: 'Custom teamwear', printing: 'In-house printing', quote: 'Get a quote', contact: 'Meet your local team', checkout: 'Checkout', login: 'Log in or register', product: routedProduct?.name ?? 'Product' } as Record<string, string>)[route] ?? 'Page not found';
     document.title = `${title} | ICON Sports Melbourne`;
     if (!firstRoute.current) {
       window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
@@ -79,10 +80,11 @@ export default function App() {
   switch (route || 'home') {
     case 'home': page = <HomePage onSelect={openProduct} motionPaused={motionPaused} onMotionToggle={() => setMotionPaused(value => !value)} />; break;
     case 'equipment': page = <CatalogPage key={hash} section={slug || undefined} category={category} query={params.get('q') ?? ''} onSelect={openProduct} />; break;
-    case 'clubs': page = <ClubsPage />; break;
+    case 'clubs': page = <ClubsPage sport={slug} />; break;
     case 'schools': page = <ClubsPage kind="schools" />; break;
     case 'club': page = <ClubPage key={slug} clubId={slug ?? ''} onSelect={openProduct} />; break;
     case 'teamwear': page = <TeamwearPage />; break;
+    case 'printing': page = <PrintingPage />; break;
     case 'quote': page = <QuotePage key={hash} initialType={params.get('type') ?? undefined} clubName={params.get('club') ?? undefined} />; break;
     case 'contact': page = <ContactPage />; break;
     case 'checkout': page = <CheckoutPage />; break;

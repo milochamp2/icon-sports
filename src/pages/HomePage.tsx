@@ -1,9 +1,12 @@
 import { Asterisk, ChevronDown, Plus, Palette, Truck, Headphones, ShieldCheck, Shirt, Trophy, School, Sparkles, Layers3 } from 'lucide-react';
 import type { Product } from '../types';
 import { clubs, products, sports } from '../data/catalog';
+import { clubSports } from '../data/club-sports';
+import { zoomFor } from '../data/sections';
 import { TileRow } from '../components/TileRow';
 import '../styles/shop.css';
 import '../styles/clubs.css';
+import '../styles/printing.css';
 import { asset } from '../lib/catalog';
 import { ProductCard } from '../components/ProductCard';
 import { Marquee, Reveal, useReducedMotion } from '../components/Motion';
@@ -19,8 +22,8 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
   const featuredNames = ['SSA Leather Football', 'SSA Sports Mesh Bibs', 'AFL Coaches Board', 'Traffic Cone Pole Set'];
   const featured = featuredNames.map(name => products.find(product => !product.club && product.name.includes(name))).filter((product): product is Product => !!product);
   const collection = ['east-ringwood-fc', 'beaconsfield-fc'].map(id => clubs.find(club => club.id === id)).filter(club => club !== undefined);
-  const footballTiles = clubs.filter(club => club.sport === 'afl').map(club => ({ name: club.shortName, href: `#club/${club.id}`, image: club.logo }));
-  const cricketTiles = clubs.filter(club => club.sport === 'cricket').map(club => ({ name: club.shortName, href: `#club/${club.id}`, image: club.logo }));
+  const sportTiles = clubSports.map(section => ({ name: section.name, href: section.href, image: section.image, scene: true, zoom: zoomFor(section.image) }));
+  const crestRows = clubSports.filter(section => section.clubs.length > 2).map(section => ({ ...section, tiles: section.clubs.map(club => ({ name: club.shortName, href: `#club/${club.id}`, image: club.logo })) }));
   const schoolTiles = clubs.filter(club => club.sport === 'school').map(club => ({ name: club.shortName, href: `#club/${club.id}`, image: club.logo }));
   const goToSports = () => document.getElementById('shop-by-sport')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
   return <>
@@ -68,8 +71,8 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
           <div className="club-story-bottom"><div><span className="eyebrow">{club.type}</span><h3>{club.shortName}</h3></div><span className="club-shop-link">Shop your club<Plus size={18} /></span></div>
         </a></Reveal>;
       })}</div>
-      <div className="home-crests"><h3>Football</h3><TileRow tiles={footballTiles} label="football clubs" /></div>
-      <div className="home-crests"><h3>Cricket</h3><TileRow tiles={cricketTiles} label="cricket clubs" /></div>
+      <div className="home-crests"><h3>Shop by sport</h3><TileRow tiles={sportTiles} label="sports" /></div>
+      {crestRows.map(row => <div className="home-crests" key={row.id}><h3>{row.name}<a href={row.href}>All {row.name.toLowerCase()} clubs</a></h3><TileRow tiles={row.tiles} label={`${row.name.toLowerCase()} clubs`} /></div>)}
     </div></section>
 
     <section className="section home-schools"><div className="container">
@@ -79,6 +82,11 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
         <Reveal delay={100}><a href="#equipment" className="home-school-card is-equipment"><span className="eyebrow">SPORTS EQUIPMENT</span><h3>PE, sport and play, delivered</h3><img className="home-school-photo" src={asset('assets/category-athletics.jpg')} alt="" loading="lazy" /><span className="club-shop-link">Shop equipment<Plus size={18} /></span></a></Reveal>
         <Reveal delay={200}><a href="#quote?type=school" className="home-school-card is-account"><span className="eyebrow">SCHOOL ACCOUNTS</span><h3>Charge it to your school account</h3><p>Pay by purchase order or invoice at checkout, or by card. Send Andy your list for a bulk quote.</p><span className="club-shop-link">Get a school quote<Plus size={18} /></span></a></Reveal>
       </div>
+    </div></section>
+
+    <section className="home-print" aria-labelledby="home-print-title"><div className="container">
+      <Reveal><span className="eyebrow">IN-HOUSE PRINTING</span><h2 className="section-title" id="home-print-title">Got a logo?<br />We’ll print it.</h2><p>Tees, singlets, hoodies and more, printed by our own team in Mitcham. 1–2 week turnaround. Add your logo and see it on the garment.</p><div className="print-actions"><a href="#printing" className="btn btn-primary">Send us your logo</a><a href="tel:0398733511" className="btn btn-outline-light">Call 03 9873 3511</a></div></Reveal>
+      <Reveal delay={100}><div className="home-print-photos"><img src={asset('assets/print-full-back.jpg')} alt="Black T-shirt with a full-colour back print" loading="lazy" /><img src={asset('assets/print-lakers-tees.jpg')} alt="Lakers Basketball T-shirts" loading="lazy" /><img src={asset('assets/print-venom-hoodie.jpg')} alt="Navy hoodie with the Venom Basketball logo" loading="lazy" /></div></Reveal>
     </div></section>
 
     <section className="section custom-section"><div className="container custom-grid">

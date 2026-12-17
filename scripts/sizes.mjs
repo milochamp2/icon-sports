@@ -6,14 +6,17 @@ const SIZE_PLACEHOLDER = /choose|select/i;
 function sizeName(raw) {
   let size = raw.trim().toUpperCase().replace(/^KDIS/, 'KIDS').replace(/^SIZE\s+/, '').replace(/^XX S$/, 'XXS').replace(/^SENIOR (LG|MED|S|XL)$/, (_, s) => 'SENIOR ' + ({ LG: 'L', MED: 'M' }[s] ?? s)).replace(/^MESN/, 'MENS').replace(/^(KIDS|JUNIOR|MENS|LADIES)(\d)/, '$1 $2')
     .replace(/\bX[- ]?SMALL\b/, 'XS').replace(/\bSMALL\b/, 'S').replace(/\bMEDIUM\b/, 'M').replace(/(\d?)X[- ]?LARGE\b/, '$1XL').replace(/\bLARGE\b/, 'L').replace(/^XX S$/, 'XXS');
-  return size.replace(/^MEN'?S/, 'Men’s').replace(/^(WOMEN'?S|WOMANS)/, 'Women’s').replace(/^(KIDS|LADIES|JUNIOR|SENIOR|ADULT|YOUTH|BABY)/, word => word[0] + word.slice(1).toLowerCase());
+  // "L/ WOMEN'S 12" -> "L / Women’s 12"
+  size = size.replace(/\s*\/\s*WOMEN'?S/, ' / Women’s');
+  return size.replace(/^MEN'?S/, 'Men’s').replace(/^(WOMEN'?S|WOMANS)/, 'Women’s').replace(/^(GIRLS|KIDS|LADIES|JUNIOR|SENIOR|ADULT|YOUTH|BABY)/, word => word[0] + word.slice(1).toLowerCase());
 }
-const SIZE_GROUPS = ['Baby', 'Junior', 'Kids', 'Youth', 'Senior', 'Adult', 'Men’s', 'Women’s', 'Ladies'];
+const SIZE_GROUPS = ['Baby', 'Girls', 'Junior', 'Kids', 'Youth', 'Senior', 'Adult', 'Men’s', 'Women’s', 'Ladies'];
 const LETTERS = ['2XS', 'XS', 'S', 'S/M', 'M', 'L', 'L/XL', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL', '8XL'];
 function sizeRank(size) {
   const group = SIZE_GROUPS.findIndex(name => size.startsWith(name));
   const rest = group < 0 ? size : size.slice(SIZE_GROUPS[group].length).trim();
-  const letter = LETTERS.indexOf(rest);
+  // "M 7-11" and "M / Women’s 10" sort as M.
+  const letter = LETTERS.indexOf(LETTERS.includes(rest) ? rest : rest.split(' ')[0]);
   // Letter sizes without a group sit with the men’s sizes.
   return (group < 0 ? SIZE_GROUPS.indexOf('Men’s') : group) * 1000 + (letter < 0 ? 100 + (parseInt(rest, 10) || 0) : letter);
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ShoppingBag, ChevronDown, ExternalLink, Mail, Ruler, Search, SlidersHorizontal, Store, Truck, X } from 'lucide-react';
 import { products } from '../data/catalog';
 import { asset, getClub, money } from '../lib/catalog';
+import { clubSportOf } from '../data/club-sports';
 import { isSchool } from '../data/shops';
 import type { Product } from '../types';
 import { ProductCard } from '../components/ProductCard';
@@ -15,7 +16,7 @@ function matchesCollection(product: Product, filter: CollectionFilter, clubId: s
   if (filter === 'staff') return /\bstaff\b/i.test(product.name);
   if (filter === 'students') return !/\bstaff\b/i.test(product.name);
   if (filter === 'training') return /training|warm.?up|singlet|running/i.test(product.name);
-  if (filter === 'playing') return /playing|jersey|one day|two day|rugby socks|reversible vest|baggy|floppy|game day|match day|footy|replica/i.test(product.name);
+  if (filter === 'playing') return /playing|jersey|one day|two day|rugby socks|reversible vest|baggy|floppy|game day|match day|footy|replica|basketball (singlet|shorts)|dress|rangers top|club singlet/i.test(product.name);
   if (filter === 'off-field') return /hood|crew|jacket|puffer|polo|cap|hat|bag|backpack|tee|t-shirt|beanie|scarf|towel|softshell|pants|zip|vest/i.test(product.name);
   if (filter === 'juniors') return /junior/i.test(product.name) || (clubId !== 'east-ringwood' && product.options.some((option) => option.values.some((value) => /kids|junior|youth/i.test(value))));
   return true;
@@ -47,11 +48,12 @@ export function ClubPage({ clubId, onSelect }: ClubPageProps) {
   const openGuide = () => { if (guideRef.current) { guideRef.current.open = true; guideRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
   const school = isSchool(club);
   const words = school ? { group: 'school', directory: ['#schools', 'School shops'], eyebrow: 'YOUR SCHOOL COLLECTION', title: 'Wear your school with pride.', kit: 'school range' } : { group: 'club', directory: ['#clubs', 'Club shops'], eyebrow: 'YOUR CLUB COLLECTION', title: 'Wear your club with pride.', kit: 'club kit' };
+  const sport = clubSportOf(club.sport);
   const filters: [CollectionFilter, string][] = school ? [['all', 'Everything'], ['students', 'Students'], ['staff', 'Staff']] : [['all','All kit'],['training','Training'],['playing','Playing kit'],['off-field','Off field'],['juniors', clubId === 'east-ringwood' ? 'Juniors' : 'Kids’ sizes']];
 
   return (
     <div className="club-page" style={{ '--club-color': club.color, '--club-accent': club.secondaryColor } as CSSProperties}>
-      <section className="club-collection-hero"><div className="container club-hero-content"><nav className="catalog-breadcrumb" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href={words.directory[0]}>{words.directory[1]}</a><span aria-hidden="true">/</span><span aria-current="page">{club.shortName}</span></nav><div className="club-collection-hero-grid"><div className="club-heading-identity"><div className="club-collection-crest"><img src={asset(club.logo)} alt={`${club.name} crest`} /></div><div className="club-heading-copy"><span className="eyebrow">{words.eyebrow}</span><h1 className={Math.max(club.shortName.length, (club.type ?? '').length) > 20 ? 'is-long' : undefined}>{club.shortName}<br /><span>{club.type ?? (club.sport === 'cricket' ? 'Cricket Club' : 'Rugby Club')}</span></h1><p>{club.description}</p><div className="club-demo-window"><ShoppingBag size={16} aria-hidden="true" /><span>{clubProducts.length} products · Order online</span></div></div></div><div className="club-kit-art" aria-hidden="true">{heroSecondary && <img className="club-kit-secondary" src={asset(heroSecondary.image)} alt="" />}{heroMain && <img className="club-kit-main" src={asset(heroMain.image)} alt="" />}</div></div></div></section>
+      <section className="club-collection-hero"><div className="container club-hero-content"><nav className="catalog-breadcrumb" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href={words.directory[0]}>{words.directory[1]}</a><span aria-hidden="true">/</span>{sport && <><a href={sport.href}>{sport.name}</a><span aria-hidden="true">/</span></>}<span aria-current="page">{club.shortName}</span></nav><div className="club-collection-hero-grid"><div className="club-heading-identity"><div className="club-collection-crest"><img src={asset(club.logo)} alt={`${club.name} crest`} /></div><div className="club-heading-copy"><span className="eyebrow">{words.eyebrow}</span><h1 className={Math.max(club.shortName.length, (club.type ?? '').length) > 20 ? 'is-long' : undefined}>{club.shortName}<br /><span>{club.type ?? (club.sport === 'cricket' ? 'Cricket Club' : 'Rugby Club')}</span></h1><p>{club.description}</p><div className="club-demo-window"><ShoppingBag size={16} aria-hidden="true" /><span>{clubProducts.length} products · Order online</span></div></div></div><div className="club-kit-art" aria-hidden="true">{heroSecondary && <img className="club-kit-secondary" src={asset(heroSecondary.image)} alt="" />}{heroMain && <img className="club-kit-main" src={asset(heroMain.image)} alt="" />}</div></div></div></section>
 
       <div className="club-collection-benefits"><div className="container"><div><Store size={23} /><span><strong>{clubId === 'altona-roosters' ? 'Free club pickup' : 'Free Mitcham collection'}</strong><small>{clubId === 'altona-roosters' ? 'Collection with your club' : '10 Redland Drive, Mitcham'}</small></span></div><div><Truck size={24} /><span><strong>{money(club.shippingPrice || 0)} home delivery</strong><small>Straight to your door</small></span></div><button type="button" onClick={openGuide}><Ruler size={24} /><span><strong>Sizing & ordering help</strong><small>Get the right fit for your kit</small></span></button></div></div>
 

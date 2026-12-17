@@ -1,8 +1,10 @@
-// Football, cricket and school shops. Products, crests and size guides come from football.json,
-// cricket.json and schools.json, made by `npm run import:clubs`; names, colours and wording are edited here.
+// Club and school shops. Products, crests and size guides come from the .json files here, made by `npm run import:clubs`; names, colours and wording are edited here.
 import type { Club, Product } from '../types';
 import footballRows from './football.json';
 import cricketRows from './cricket.json';
+import basketballRows from './basketball.json';
+import netballRows from './netball.json';
+import moreRows from './more-clubs.json';
 import schoolRows from './schools.json';
 
 interface ShopRow {
@@ -13,13 +15,15 @@ interface ShopRow {
   products: (Pick<Product, 'id' | 'name' | 'price' | 'image' | 'options' | 'description' | 'source'> & Pick<Product, 'priceFrom' | 'variantPrices'>)[];
 }
 
-/** id: [short name, type, main colour, second colour] */
-type Details = Record<string, [string, string, string, string]>;
+/** id: [short name, type, main colour, second colour, sport if the group holds several] */
+type Details = Record<string, [string, string, string, string, string?]>;
 
 const FC = 'Football Club';
 const FNC = 'Football Netball Club';
 const CC = 'Cricket Club';
 const PS = 'Primary School';
+const BC = 'Basketball Club';
+const NC = 'Netball Club';
 
 const football: Details = {
   'east-ringwood-fc': ['East Ringwood', FC, '#174C98', '#9FC3F2'],
@@ -77,6 +81,32 @@ const cricket: Details = {
   'wurruk-cc': ['Wurruk', CC, '#1E7A3A', '#FCD344'],
 };
 
+const basketball: Details = {
+  'lakers-bc': ['MLBC Lakers', BC, '#1F4FA8', '#F5E21B'],
+  'rowville-rockets-bc': ['Rowville Rockets', BC, '#C9222B', '#E6E6E6'],
+  'yarra-panthers-bc': ['Yarra Panthers', BC, '#0E1A33', '#6FB1E8'],
+  'heat-bc': ['Heat', BC, '#1C1C1C', '#F26A1B'],
+};
+
+const netball: Details = {
+  'coldstream-nc': ['Coldstream', NC, '#1C2F8C', '#F45FCB'],
+  'healesville-na': ['Healesville', 'Netball Association', '#C4141C', '#F2DADA'],
+  'spj-stars-nc': ['SPJ Stars', NC, '#7E1F2C', '#E0D3D5'],
+  'st-thomas-nc': ['St Thomas Blackburn', NC, '#1565B5', '#BFE0FA'],
+  'upper-yarra-na': ['Upper Yarra', 'Netball Association', '#3B2068', '#F0C838'],
+  'wantirna-south-nc': ['Wantirna South', NC, '#127A3A', '#BFE3CF'],
+};
+
+const more: Details = {
+  'sfnl-umpires': ['SFNL Umpires', 'Football Netball League Umpires', '#12397F', '#F0B6BA', 'afl'],
+  'mines-hockey-club': ['Mines', 'Hockey Club', '#1F2F5C', '#C9D2E8', 'hockey'],
+  'sale-baseball-club': ['Sale Rangers', 'Baseball Club', '#0A2150', '#F08A93', 'baseball'],
+  'langwarrin-tennis-club': ['Langwarrin', 'Tennis Club', '#2C5AA0', '#C4D7F2', 'tennis'],
+  'langwarrin-running-club': ['Langwarrin', 'Running Club', '#14262E', '#38C6DF', 'running'],
+  'crossfit-bayswater': ['CrossFit Bayswater', 'Gym', '#222C33', '#C9D2D6', 'fitness'],
+  'hyperfit': ['Hyperfit', 'Gym', '#1C1C1C', '#BDBDBD', 'fitness'],
+};
+
 const schools: Details = {
   'badger-creek-ps': ['Badger Creek', PS, '#B5151B', '#E8E8E8'],
   'bayswater-sc': ['Bayswater', 'Secondary College', '#0B3A5B', '#C9A75A'],
@@ -95,10 +125,13 @@ const schools: Details = {
 const shelves: Record<string, RegExp[]> = {
   afl: [/hoodie/i, /retro/i, /warm-up|training top/i, /1\/4|quarter zip/i, /polo/i, /puffer/i, /subzero/i, /singlet/i, /shorts?\b/i, /jacket|vest/i, /crew|jumper/i, /pants?\b/i, /tee|t-shirt/i, /bag|backpack/i],
   cricket: [/one.?day|1 day/i, /two.?day|2 day/i, /playing (top|shirt)|playing vest/i, /reversible|vest/i, /pants?\b/i, /warm-up|training top/i, /hoodie/i, /retro/i, /singlet/i, /shorts?\b/i, /polo/i, /jacket|jumper/i, /cap|hat/i, /bag|backpack/i],
+  basketball: [/^(basketball )?singlet|basketball singlet/i, /hoodie/i, /basketball shorts/i, /warm-up|training top/i, /singlet/i, /tee|t-shirt/i, /shorts?\b/i, /jacket|vest|crew/i, /polo/i, /sock/i, /cap|beanie/i, /bag|backpack/i],
+  netball: [/dress/i, /hoodie/i, /warm-up|playing|game day/i, /jacket|vest|zip|crew/i, /singlet/i, /shorts?\b/i, /polo/i, /beanie|scarf/i, /bag|backpack/i],
+  other: [/hoodie/i, /playing|rangers|club singlet|running top/i, /warm-up|training/i, /singlet|crop/i, /jacket|vest|zip|crew/i, /tee|t-shirt/i, /polo/i, /shorts?\b|skort/i, /pants?\b/i, /cap|beanie|visor/i, /sock/i, /bag|backpack/i],
   school: [/house polo/i, /grade 6/i, /polo|shirt/i, /zip|jumper|hoodie/i, /jacket/i, /vest/i, /shorts?\b/i, /hat/i],
 };
 function shelfPlace(sport: string, name: string) {
-  const shelf = shelves[sport];
+  const shelf = shelves[sport] ?? shelves.other;
   const place = shelf.findIndex(pattern => pattern.test(name));
   // Students’ items come before staff wear.
   return (place < 0 ? shelf.length : place) + (/\bstaff\b/i.test(name) ? 100 : 0);
@@ -112,10 +145,10 @@ function describe(sport: string, shortName: string, type: string, row: ShopRow) 
   return `Official ${shortName} ${type} wear for ${staff && students ? 'students and staff' : staff ? 'staff' : 'students'}.`;
 }
 
-function build(rows: ShopRow[], details: Details, sport: string): { clubs: Club[]; products: Product[] } {
+function build(rows: ShopRow[], details: Details, groupSport: string): { clubs: Club[]; products: Product[] } {
   const clubs = rows.map(row => {
     if (!details[row.id]) throw new Error(`Add ${row.id} to the shop details in src/data/shops.ts`);
-    const [shortName, type, color, secondaryColor] = details[row.id];
+    const [shortName, type, color, secondaryColor, sport = groupSport] = details[row.id];
     return {
       id: row.id, name: `${shortName} ${type}`, shortName, type, sport, color, secondaryColor, logo: row.logo,
       description: describe(sport, shortName, type, row),
@@ -125,25 +158,31 @@ function build(rows: ShopRow[], details: Details, sport: string): { clubs: Club[
       ...(row.sizeGuide ? { sizeGuide: row.sizeGuide } : {}),
     };
   });
-  const products = rows.flatMap(row => [...row.products]
+  const products = rows.flatMap(row => { const sport = details[row.id][4] ?? groupSport; return [...row.products]
     .sort((a, b) => shelfPlace(sport, a.name) - shelfPlace(sport, b.name))
     .map(product => ({
       ...product, category: 'teamwear', sport, club: row.id, personalisable: false, details: [],
       // The store offers clothing sizes on some bags.
       options: /\bbags?\b|backpack|kit ?bag/i.test(product.name) ? [] : product.options,
       ...(/\bbags?\b|backpack|kit ?bag/i.test(product.name) ? { variantPrices: undefined, priceFrom: undefined } : {}),
-    })));
+    })); });
   return { clubs, products };
 }
 
 const footballShops = build(footballRows as ShopRow[], football, 'afl');
 const cricketShops = build(cricketRows as ShopRow[], cricket, 'cricket');
+const basketballShops = build(basketballRows as ShopRow[], basketball, 'basketball');
+const netballShops = build(netballRows as ShopRow[], netball, 'netball');
+const moreShops = build(moreRows as ShopRow[], more, 'fitness');
 const schoolShops = build(schoolRows as ShopRow[], schools, 'school');
 
 export const footballClubs = footballShops.clubs;
 export const footballProducts = footballShops.products;
 export const cricketClubs = cricketShops.clubs;
 export const cricketProducts = cricketShops.products;
+/** Basketball, netball and the sports with one or two clubs. */
+export const otherClubs = [...basketballShops.clubs, ...netballShops.clubs, ...moreShops.clubs];
+export const otherClubProducts = [...basketballShops.products, ...netballShops.products, ...moreShops.products];
 export const schoolClubs = schoolShops.clubs;
 export const schoolProducts = schoolShops.products;
 
