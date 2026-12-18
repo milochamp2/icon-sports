@@ -59,7 +59,7 @@ export function CatalogPage({ section = 'sport', category, query = '', onSelect 
 
   const department = sections.find(item => item.id === section);
   const type = categories.find(item => item.id === category);
-  const sectionName = department?.name ?? getSport(section)?.name ?? 'All equipment';
+  const sectionName = department?.name ?? getSport(section)?.name ?? 'Sports equipment';
   const sectionHref = department?.href ?? `#equipment/${section}`;
   const isSearch = query.trim() !== '';
   const isLanding = !type && !isSearch;

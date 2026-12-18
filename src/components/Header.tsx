@@ -22,13 +22,19 @@ const clubSections = [
   { title: 'More sports', links: smallSports.flatMap(section => section.clubs.map(club => ({ ...clubLink(club), name: section.id === 'fitness' ? club.shortName : `${club.shortName} ${section.name}` }))) },
 ];
 
+/** Sport, fitness, games & play and accessories, side by side in one menu. */
+const equipmentSections = sections.map(section => ({
+  title: section.name, href: section.href,
+  links: section.id === 'sport'
+    ? shopSports.map(sport => ({ name: sport.name, href: `#equipment/${sport.id}` }))
+    : groupsFor(equipmentInSection(section.id)).map(({ group }) => ({ name: group.name, href: `#equipment/${section.id}/${group.id}` })),
+}));
+
 const menus: MenuGroup[] = [
-  ...sections.map(section => ({
-    id: section.id, name: section.name, href: section.href, all: `Shop all ${section.name.toLowerCase()}`,
-    links: section.id === 'sport'
-      ? shopSports.map(sport => ({ name: sport.name, href: `#equipment/${sport.id}` }))
-      : groupsFor(equipmentInSection(section.id)).map(({ group }) => ({ name: group.name, href: `#equipment/${section.id}/${group.id}` })),
-  })),
+  {
+    id: 'equipment', name: 'Sports equipment', href: '#equipment/all', all: 'Shop all sports equipment',
+    links: sections.map(section => ({ name: section.name, href: section.href })), sections: equipmentSections,
+  },
   {
     id: 'clubs', name: 'Club shops', href: '#clubs', all: 'Find your club',
     links: clubSports.map(section => ({ name: section.name, href: section.href })), sections: clubSections,
@@ -56,8 +62,7 @@ function activeMenu(route: string): string | undefined {
   if (page === 'schools') return 'schools';
   if (page === 'club') return isSchool(getClub(section) ?? { sport: '' }) ? 'schools' : 'clubs';
   if (page === 'clubs') return 'clubs';
-  if (page !== 'equipment' || section === 'all') return undefined;
-  return sections.some(item => item.id === section) ? section : 'sport';
+  return page === 'equipment' ? 'equipment' : undefined;
 }
 
 export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCart: () => void; route: string }) {
@@ -113,7 +118,7 @@ export function Header({ onSearch, onCart, route }: { onSearch: () => void; onCa
           <a href={item.href} className={active === item.id ? 'active' : undefined} onClick={dismiss}>{item.name}</a>
           <button type="button" aria-expanded={menu === item.id} aria-controls={`menu-${item.id}`} aria-label={`${item.name} menu`} onClick={() => setMenu(menu === item.id ? null : item.id)}><ChevronDown size={14} /></button>
           {menu === item.id && <div className={`header-menu${item.sections ? ' is-grouped' : item.links.length > 24 ? ' is-full' : item.links.length > 8 ? ' is-wide' : ''}`} id={`menu-${item.id}`}>
-            {item.sections ? <div className="header-menu-sections">{item.sections.map(section => <section key={section.title}><h3>{'href' in section && section.href ? <a href={section.href} onClick={dismiss}>{section.title}</a> : section.title}</h3><div>{section.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div></section>)}</div>
+            {item.sections ? <div className={`header-menu-sections is-${item.id}`}>{item.sections.map(section => <section key={section.title}><h3>{'href' in section && section.href ? <a href={section.href} onClick={dismiss}>{section.title}</a> : section.title}</h3><div>{section.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div></section>)}</div>
               : <div>{item.links.map(link => <MenuAnchor key={link.href} link={link} onClick={dismiss} />)}</div>}
             <a className="header-menu-all" href={item.href} onClick={dismiss}>{item.all}</a>
           </div>}

@@ -50,7 +50,7 @@ Update products and contacts in `src/data/catalog.ts`. Product `options` define 
 
 If changing the showroom phone, also update its displayed number and `tel:` links in `src/components/Header.tsx` and `src/components/Footer.tsx`.
 
-Put replacement images in `public/assets/` and reference them as `assets/filename.jpg`, using the `asset()` helper in components. The homepage uses `hero-team-training.jpg`. Brand colours are CSS variables in `src/styles/global.css`. Navigation uses hash routes such as `#equipment/afl` and `#club/east-ringwood`; Vite’s relative base also supports deployment under a subdirectory.
+Put replacement images in `public/assets/` and reference them as `assets/filename.jpg`, using the `asset()` helper in components. The homepage uses `hero.jpg`. Brand colours are CSS variables in `src/styles/global.css`. Navigation uses hash routes such as `#equipment/afl` and `#club/east-ringwood`; Vite’s relative base also supports deployment under a subdirectory.
 
 ## Update products
 

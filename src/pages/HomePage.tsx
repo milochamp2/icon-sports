@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Asterisk, ChevronDown, Plus, Palette, Truck, Headphones, ShieldCheck, Shirt, Trophy, School, Sparkles, Layers3 } from 'lucide-react';
 import type { Product } from '../types';
 import { clubs, products, sports } from '../data/catalog';
@@ -11,6 +12,16 @@ import { asset } from '../lib/catalog';
 import { ProductCard } from '../components/ProductCard';
 import { Marquee, Reveal, useReducedMotion } from '../components/Motion';
 
+/** Home page photos, shown one after another. `at` frames each one behind the heading. */
+const heroSlides = [
+  { image: 'hero.jpg', at: '62% 30%', alt: 'Two people in ICON Bears teamwear in a stadium tunnel at night' },
+  { image: 'hero-lakers-team.jpg', at: '50% 30%', alt: 'MLBC Lakers junior basketball team and coaches in their ICON kit' },
+  { image: 'hero-mitcham-tee.jpg', at: '50% 45%', alt: 'Black and gold Mitcham Tigers football top made by ICON' },
+  { image: 'hero-blaze-netball.jpg', at: '55% 8%', alt: 'Two Blaze netballers in ICON rugby jumpers on court' },
+  { image: 'hero-pakenham-jacket.jpg', at: '50% 40%', alt: 'Maroon, gold and navy Pakenham Lions jacket made by ICON' },
+];
+const SLIDE_SECONDS = 6;
+
 interface HomePageProps {
   onSelect: (product: Product) => void;
   motionPaused: boolean;
@@ -19,6 +30,13 @@ interface HomePageProps {
 
 export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePageProps) {
   const reducedMotion = useReducedMotion();
+  const [slide, setSlide] = useState(0);
+  const playing = !motionPaused && !reducedMotion;
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => setSlide(current => (current + 1) % heroSlides.length), SLIDE_SECONDS * 1000);
+    return () => window.clearTimeout(timer);
+  }, [playing, slide]);
   const featuredNames = ['SSA Leather Football', 'SSA Sports Mesh Bibs', 'AFL Coaches Board', 'Traffic Cone Pole Set'];
   const featured = featuredNames.map(name => products.find(product => !product.club && product.name.includes(name))).filter((product): product is Product => !!product);
   const collection = ['east-ringwood-fc', 'beaconsfield-fc'].map(id => clubs.find(club => club.id === id)).filter(club => club !== undefined);
@@ -28,14 +46,17 @@ export function HomePage({ onSelect, motionPaused, onMotionToggle }: HomePagePro
   const goToSports = () => document.getElementById('shop-by-sport')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
   return <>
     <section className="home-hero" aria-labelledby="hero-title">
-      <div className="hero-image-wrap"><img className="hero-image" src={asset('assets/hero-team-training.jpg')} alt="Football players in blue teamwear training together on an outdoor pitch" fetchPriority="high" /></div>
+      <div className="hero-image-wrap"><div className="hero-slides" style={{ transform: `translateX(${-slide * 100}%)` }}>
+        {heroSlides.map((item, index) => <img key={item.image} className="hero-image" src={asset(`assets/${item.image}`)} alt={index === slide ? item.alt : ''} aria-hidden={index !== slide} style={{ objectPosition: item.at }} {...(index === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} />)}
+      </div></div>
       <div className="hero-gridlines" aria-hidden="true" />
       <div className="container hero-content">
         <div className="hero-eyebrow"><span /> EQUIPPED FOR EVERY MOMENT</div>
         <h1 id="hero-title"><span>Your team.</span><span>Your colours.</span><span className="hero-accent">Your edge<span className="period">.</span></span></h1>
         <p>For the training nights. The big games.<br />The teams that feel like family.<br /><strong>We’re in your corner.</strong></p>
         <div className="hero-buttons"><a href="#equipment" className="btn btn-primary">Shop sports equipment</a><a href="#clubs" className="btn btn-glass">Club shops</a><a href="#schools" className="btn btn-glass">School shops</a></div>
-        <div className="hero-footer"><button className="hero-scroll" onClick={goToSports}><span className="scroll-circle"><ChevronDown size={18} /></span>EXPLORE YOUR GAME</button><span className="hero-location">MELBOURNE, AUSTRALIA<span>LOCAL KNOWLEDGE. EVERY LEVEL.</span></span></div>
+        <div className="hero-footer"><button className="hero-scroll" onClick={goToSports}><span className="scroll-circle"><ChevronDown size={18} /></span>EXPLORE YOUR GAME</button><span className="hero-location">MELBOURNE, AUSTRALIA<span>LOCAL KNOWLEDGE. EVERY LEVEL.</span></span>
+          <div className="hero-dots" role="group" aria-label="Photos">{heroSlides.map((item, index) => <button type="button" key={item.image} aria-label={`Photo ${index + 1} of ${heroSlides.length}`} aria-current={index === slide ? 'true' : undefined} onClick={() => setSlide(index)}><span /></button>)}</div></div>
       </div>
       <div className="hero-side-note" aria-hidden="true">PREPARE. PERFORM. REPEAT.</div>
       <a href="#teamwear" className="hero-story"><span className="hero-story-icon"><Shirt size={26} strokeWidth={1.5} /></span><span>More than a uniform.<strong>A sense of belonging.</strong></span><Plus size={20} /></a>
