@@ -21,7 +21,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(
 describe('printing enquiry', () => {
   it('emails the enquiry with the logo attached, ready to reply to', async () => {
     expect(await send({ garment: 'Hoodie', team: 'Sample FC', logo: new File(['logo'], 'our logo.png') })).toEqual({ status: 200, body: { sent: true } });
-    expect(sentMail()).toMatchObject({ to: ['michael@icon-sports.com.au'], reply_to: 'alex@example.com', subject: 'Printing enquiry from Sample FC', attachments: [{ filename: 'our logo.png', content: btoa('logo') }] });
+    expect(sentMail()).toMatchObject({ to: ['michael@ssasports.com.au'], reply_to: 'alex@example.com', subject: 'Printing enquiry from Sample FC', attachments: [{ filename: 'our logo.png', content: btoa('logo') }] });
     expect(sentMail().text).toContain('Garment: Hoodie');
   });
   it('refuses files that are not artwork or are too big', async () => {

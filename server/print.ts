@@ -1,6 +1,6 @@
 // POST /api/print: emails a printing enquiry, with the customer's logo attached, to ICON.
 // Needs RESEND_API_KEY in Vercel. Until then it answers "email-off" and the page offers an email instead.
-const DEFAULT_TO = 'michael@icon-sports.com.au';
+const DEFAULT_TO = 'michael@ssasports.com.au';
 /** Works without setting up a domain, but Resend then only delivers to the address that owns the account. */
 const DEFAULT_FROM = 'ICON Sports website <onboarding@resend.dev>';
 /** Vercel takes at most 4.5 MB per request. */

@@ -137,7 +137,7 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                 <summary>Sizing & personalisation<ChevronDown size={17} aria-hidden="true" /></summary>
                 <div>
                   <p>Check your garment size before ordering. Personalisation is applied exactly as entered.</p>
-                  {club.id === 'east-ringwood' ? <a className="commerce-inline-link" href={asset('assets/product-59014.png')} target="_blank" rel="noreferrer"><Ruler size={17} />View East Ringwood size guide</a> : <a className="commerce-inline-link" href="mailto:michael@icon-sports.com.au">Ask Michael about sizing</a>}
+                  {club.id === 'east-ringwood' ? <a className="commerce-inline-link" href={asset('assets/product-59014.png')} target="_blank" rel="noreferrer"><Ruler size={17} />View East Ringwood size guide</a> : <a className="commerce-inline-link" href="mailto:michael@ssasports.com.au">Ask Michael about sizing</a>}
                 </div>
               </details>
             </>}

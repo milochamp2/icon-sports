@@ -1787,18 +1787,24 @@ export const contacts: StoreContacts = {
   "teamwear": {
     "name": "Michael Cardamone",
     "role": "Teamwear & club stores",
-    "email": "michael@icon-sports.com.au",
-    "phone": "03 9873 3511"
+    "email": "michael@ssasports.com.au",
+    "phone": "0404 875 801"
   },
   "equipment": {
     "name": "Andy",
     "role": "Equipment enquiries",
-    "email": "andy@ssa-sports.com.au",
-    "phone": "03 9873 3511"
+    "email": "andy@ssasports.com.au",
+    "phone": "0431 750 783"
   },
+  "team": [
+    { "name": "Rhiannon Green", "phone": "0423 562 667", "email": "rhiannon@ssasports.com.au" },
+    { "name": "Craig Slocombe", "phone": "0426 508 409", "email": "craigslocombe@icon-sports.com.au" },
+    { "name": "Bobby Wilson", "phone": "0402 610 608", "email": "bwilson@icon-sports.com.au" },
+    { "name": "Renee Cardamone", "phone": "0412 054 886" }
+  ],
   "address": "10 Redland Drive, Mitcham VIC 3132",
   "phone": "03 9873 3511",
-  "email": "michael@icon-sports.com.au"
+  "email": "michael@ssasports.com.au"
 };
 
 export const sports: Sport[] = [

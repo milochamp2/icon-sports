@@ -55,12 +55,20 @@ export function ContactPage() {
                 <p>{description}</p>
                 <div className="info-contact-links">
                   <a href={`mailto:${contact.email}`}><Mail size={19} aria-hidden="true" /><span>{contact.email}</span></a>
-                  <a href={telephone(contact.phone)}><Phone size={19} aria-hidden="true" /><span>{contact.phone}<small>Showroom</small></span></a>
+                  <a href={telephone(contact.phone)}><Phone size={19} aria-hidden="true" /><span>{contact.phone}<small>Mobile</small></span></a>
                 </div>
                 <a className={`btn ${index === 1 ? 'btn-primary' : 'btn-dark'}`} href={`#quote?type=${type}`}>{action}</a>
               </article>
             </Reveal>
           ))}
+        </div>
+        <div className="container">
+          <h2 className="info-team-title">More of the team</h2>
+          <ul className="info-team">{contacts.team.map(person => <li key={person.name}>
+            <h3>{person.name}</h3>
+            <a href={telephone(person.phone)}><Phone size={17} aria-hidden="true" />{person.phone}</a>
+            {person.email && <a href={`mailto:${person.email}`}><Mail size={17} aria-hidden="true" /><span>{person.email}</span></a>}
+          </li>)}</ul>
         </div>
       </section>
 
