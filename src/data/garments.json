@@ -1,0 +1,684 @@
+{
+ "tee": {
+  "style": "Classic Tee",
+  "code": "5026",
+  "url": "https://www.ascolour.com.au/classic-tee-5026/",
+  "colours": [
+   {
+    "name": "Espresso",
+    "value": "#4C4B48",
+    "image": "5026-espresso"
+   },
+   {
+    "name": "Pigeon blue",
+    "value": "#73859B",
+    "image": "5026-pigeon-blue"
+   },
+   {
+    "name": "White",
+    "value": "#FFFFFF",
+    "image": "5026-white"
+   },
+   {
+    "name": "Bone",
+    "value": "#D1CDCA",
+    "image": "5026-bone"
+   },
+   {
+    "name": "White marle",
+    "value": "#E4E4E6",
+    "image": "5026-white-marle"
+   },
+   {
+    "name": "Orchid",
+    "value": "#E3DDE3",
+    "image": "5026-orchid"
+   },
+   {
+    "name": "Ecru",
+    "value": "#E4E0D4",
+    "image": "5026-ecru"
+   },
+   {
+    "name": "Butter",
+    "value": "#F4F0D7",
+    "image": "5026-butter"
+   },
+   {
+    "name": "Lime",
+    "value": "#DDE0A7",
+    "image": "5026-lime"
+   },
+   {
+    "name": "Sunset",
+    "value": "#F7C46C",
+    "image": "5026-sunset"
+   },
+   {
+    "name": "Yellow",
+    "value": "#E8C045",
+    "image": "5026-yellow"
+   },
+   {
+    "name": "Hazy pink",
+    "value": "#BD9386",
+    "image": "5026-hazy-pink"
+   },
+   {
+    "name": "Violet",
+    "value": "#543D7D",
+    "image": "5026-violet"
+   },
+   {
+    "name": "Watermelon",
+    "value": "#C84B61",
+    "image": "5026-watermelon"
+   },
+   {
+    "name": "Red",
+    "value": "#BB1016",
+    "image": "5026-red"
+   },
+   {
+    "name": "Autumn",
+    "value": "#BE4228",
+    "image": "5026-autumn"
+   },
+   {
+    "name": "Cardinal",
+    "value": "#821822",
+    "image": "5026-cardinal"
+   },
+   {
+    "name": "Berry",
+    "value": "#8B4354",
+    "image": "5026-berry"
+   },
+   {
+    "name": "Burgundy",
+    "value": "#512024",
+    "image": "5026-burgundy"
+   },
+   {
+    "name": "Plum",
+    "value": "#433238",
+    "image": "5026-plum"
+   },
+   {
+    "name": "Chestnut",
+    "value": "#4E332A",
+    "image": "5026-chestnut"
+   },
+   {
+    "name": "Sand",
+    "value": "#B7B09D",
+    "image": "5026-sand"
+   },
+   {
+    "name": "Khaki",
+    "value": "#AD8F69",
+    "image": "5026-khaki"
+   },
+   {
+    "name": "Camel",
+    "value": "#A67A3F",
+    "image": "5026-camel"
+   },
+   {
+    "name": "Cocoa",
+    "value": "#865E49",
+    "image": "5026-cocoa"
+   },
+   {
+    "name": "Clay",
+    "value": "#8B4C3B",
+    "image": "5026-clay"
+   },
+   {
+    "name": "Walnut",
+    "value": "#6B5A4A",
+    "image": "5026-walnut"
+   },
+   {
+    "name": "Safari",
+    "value": "#9F987B",
+    "image": "5026-safari"
+   },
+   {
+    "name": "Eucalyptus",
+    "value": "#938E71",
+    "image": "5026-eucalyptus"
+   },
+   {
+    "name": "Pistachio",
+    "value": "#B2B799",
+    "image": "5026-pistachio"
+   },
+   {
+    "name": "Moss",
+    "value": "#8D8646",
+    "image": "5026-moss"
+   },
+   {
+    "name": "Cypress",
+    "value": "#51594A",
+    "image": "5026-cypress"
+   },
+   {
+    "name": "Army",
+    "value": "#4E4A36",
+    "image": "5026-army"
+   },
+   {
+    "name": "Charlotte",
+    "value": "#007A8E",
+    "image": "5026-charlotte"
+   },
+   {
+    "name": "Atlantic",
+    "value": "#10535B",
+    "image": "5026-atlantic"
+   },
+   {
+    "name": "Jade",
+    "value": "#084037",
+    "image": "5026-jade"
+   },
+   {
+    "name": "Emerald",
+    "value": "#133F31",
+    "image": "5026-emerald"
+   },
+   {
+    "name": "Pine green",
+    "value": "#1D342A",
+    "image": "5026-pine-green"
+   },
+   {
+    "name": "Mineral",
+    "value": "#7E958D",
+    "image": "5026-mineral"
+   },
+   {
+    "name": "Lagoon",
+    "value": "#BDDDDA",
+    "image": "5026-lagoon"
+   },
+   {
+    "name": "Pale blue",
+    "value": "#B1C3C7",
+    "image": "5026-pale-blue"
+   },
+   {
+    "name": "Storm",
+    "value": "#A4ABA7",
+    "image": "5026-storm"
+   },
+   {
+    "name": "Smoke",
+    "value": "#98A0A5",
+    "image": "5026-smoke"
+   },
+   {
+    "name": "Powder",
+    "value": "#989FB1",
+    "image": "5026-powder"
+   },
+   {
+    "name": "Ocean",
+    "value": "#4D91C6",
+    "image": "5026-ocean"
+   },
+   {
+    "name": "Lapis",
+    "value": "#6772A8",
+    "image": "5026-lapis"
+   },
+   {
+    "name": "Bright royal",
+    "value": "#395793",
+    "image": "5026-bright-royal"
+   },
+   {
+    "name": "Liberty",
+    "value": "#253668",
+    "image": "5026-liberty"
+   },
+   {
+    "name": "Petrol blue",
+    "value": "#404A53",
+    "image": "5026-petrol-blue"
+   },
+   {
+    "name": "Cobalt",
+    "value": "#212B51",
+    "image": "5026-cobalt"
+   },
+   {
+    "name": "Midnight blue",
+    "value": "#35374C",
+    "image": "5026-midnight-blue"
+   },
+   {
+    "name": "Navy",
+    "value": "#1E202C",
+    "image": "5026-navy"
+   },
+   {
+    "name": "Ink blue",
+    "value": "#2D2A33",
+    "image": "5026-ink-blue"
+   },
+   {
+    "name": "Grey marle",
+    "value": "#A4A4A2",
+    "image": "5026-grey-marle"
+   },
+   {
+    "name": "Gravel",
+    "value": "#79797F",
+    "image": "5026-gravel"
+   },
+   {
+    "name": "Shadow",
+    "value": "#626367",
+    "image": "5026-shadow"
+   },
+   {
+    "name": "Coal",
+    "value": "#323031",
+    "image": "5026-coal"
+   },
+   {
+    "name": "Black",
+    "value": "#000000",
+    "image": "5026-black"
+   }
+  ]
+ },
+ "singlet": {
+  "style": "Barnard Tank",
+  "code": "5025",
+  "url": "https://www.ascolour.com.au/barnard-tank-5025/",
+  "colours": [
+   {
+    "name": "White",
+    "value": "#FFFFFF",
+    "image": "5025-white"
+   },
+   {
+    "name": "White marle",
+    "value": "#E4E4E6",
+    "image": "5025-white-marle"
+   },
+   {
+    "name": "Ecru",
+    "value": "#E4E0D4",
+    "image": "5025-ecru"
+   },
+   {
+    "name": "Pale pink",
+    "value": "#F6D5C6",
+    "image": "5025-pale-pink"
+   },
+   {
+    "name": "Army",
+    "value": "#4E4A36",
+    "image": "5025-army"
+   },
+   {
+    "name": "Petrol blue",
+    "value": "#404A53",
+    "image": "5025-petrol-blue"
+   },
+   {
+    "name": "Navy",
+    "value": "#1E202C",
+    "image": "5025-navy"
+   },
+   {
+    "name": "Grey marle",
+    "value": "#A4A4A2",
+    "image": "5025-grey-marle"
+   },
+   {
+    "name": "Coal",
+    "value": "#323031",
+    "image": "5025-coal"
+   },
+   {
+    "name": "Black",
+    "value": "#000000",
+    "image": "5025-black"
+   }
+  ]
+ },
+ "longsleeve": {
+  "style": "Classic L/S Tee",
+  "code": "5071",
+  "url": "https://www.ascolour.com.au/classic-l-s-tee-5071/",
+  "colours": [
+   {
+    "name": "Espresso",
+    "value": "#4C4B48",
+    "image": "5071-espresso"
+   },
+   {
+    "name": "Pigeon blue",
+    "value": "#73859B",
+    "image": "5071-pigeon-blue"
+   },
+   {
+    "name": "Liberty",
+    "value": "#253668",
+    "image": "5071-liberty"
+   },
+   {
+    "name": "Shadow",
+    "value": "#626367",
+    "image": "5071-shadow"
+   },
+   {
+    "name": "White",
+    "value": "#FFFFFF",
+    "image": "5071-white"
+   },
+   {
+    "name": "White marle",
+    "value": "#E4E4E6",
+    "image": "5071-white-marle"
+   },
+   {
+    "name": "Bone",
+    "value": "#D1CDCA",
+    "image": "5071-bone"
+   },
+   {
+    "name": "Ecru",
+    "value": "#E4E0D4",
+    "image": "5071-ecru"
+   },
+   {
+    "name": "Army",
+    "value": "#4E4A36",
+    "image": "5071-army"
+   },
+   {
+    "name": "Walnut",
+    "value": "#6B5A4A",
+    "image": "5071-walnut"
+   },
+   {
+    "name": "Jade",
+    "value": "#084037",
+    "image": "5071-jade"
+   },
+   {
+    "name": "Pine green",
+    "value": "#1D342A",
+    "image": "5071-pine-green"
+   },
+   {
+    "name": "Storm",
+    "value": "#A4ABA7",
+    "image": "5071-storm"
+   },
+   {
+    "name": "Petrol blue",
+    "value": "#404A53",
+    "image": "5071-petrol-blue"
+   },
+   {
+    "name": "Navy",
+    "value": "#1E202C",
+    "image": "5071-navy"
+   },
+   {
+    "name": "Grey marle",
+    "value": "#A4A4A2",
+    "image": "5071-grey-marle"
+   },
+   {
+    "name": "Black",
+    "value": "#000000",
+    "image": "5071-black"
+   }
+  ]
+ },
+ "hoodie": {
+  "style": "Supply Hood",
+  "code": "5101",
+  "url": "https://www.ascolour.com.au/supply-hood-5101/",
+  "colours": [
+   {
+    "name": "White",
+    "value": "#FFFFFF",
+    "image": "5101-white"
+   },
+   {
+    "name": "Ecru",
+    "value": "#E4E0D4",
+    "image": "5101-ecru"
+   },
+   {
+    "name": "Bone",
+    "value": "#D1CDCA",
+    "image": "5101-bone"
+   },
+   {
+    "name": "Pink",
+    "value": "#F0D2D4",
+    "image": "5101-pink"
+   },
+   {
+    "name": "Gold",
+    "value": "#F8AC32",
+    "image": "5101-gold"
+   },
+   {
+    "name": "Orange",
+    "value": "#E56929",
+    "image": "5101-orange"
+   },
+   {
+    "name": "Red",
+    "value": "#BB1016",
+    "image": "5101-red"
+   },
+   {
+    "name": "Bright royal",
+    "value": "#395793",
+    "image": "5101-bright-royal"
+   },
+   {
+    "name": "Navy",
+    "value": "#1E202C",
+    "image": "5101-navy"
+   },
+   {
+    "name": "Forest green",
+    "value": "#355138",
+    "image": "5101-forest-green"
+   },
+   {
+    "name": "White marle",
+    "value": "#E4E4E6",
+    "image": "5101-white-marle"
+   },
+   {
+    "name": "Grey marle",
+    "value": "#A4A4A2",
+    "image": "5101-grey-marle"
+   },
+   {
+    "name": "Asphalt marle",
+    "value": "#50504B",
+    "image": "5101-asphalt-marle"
+   },
+   {
+    "name": "Coal",
+    "value": "#323031",
+    "image": "5101-coal"
+   },
+   {
+    "name": "Black",
+    "value": "#000000",
+    "image": "5101-black"
+   }
+  ]
+ },
+ "crew": {
+  "style": "Supply Crew",
+  "code": "5100",
+  "url": "https://www.ascolour.com.au/supply-crew-5100/",
+  "colours": [
+   {
+    "name": "White",
+    "value": "#FFFFFF",
+    "image": "5100-white"
+   },
+   {
+    "name": "White marle",
+    "value": "#E4E4E6",
+    "image": "5100-white-marle"
+   },
+   {
+    "name": "Ecru",
+    "value": "#E4E0D4",
+    "image": "5100-ecru"
+   },
+   {
+    "name": "Pink",
+    "value": "#F0D2D4",
+    "image": "5100-pink"
+   },
+   {
+    "name": "Navy",
+    "value": "#1E202C",
+    "image": "5100-navy"
+   },
+   {
+    "name": "Forest green",
+    "value": "#355138",
+    "image": "5100-forest-green"
+   },
+   {
+    "name": "Grey marle",
+    "value": "#A4A4A2",
+    "image": "5100-grey-marle"
+   },
+   {
+    "name": "Coal",
+    "value": "#323031",
+    "image": "5100-coal"
+   },
+   {
+    "name": "Black",
+    "value": "#000000",
+    "image": "5100-black"
+   }
+  ]
+ },
+ "cap": {
+  "style": "Access Cap",
+  "code": "1130",
+  "url": "https://www.ascolour.com.au/access-cap-1130/",
+  "colours": [
+   {
+    "name": "Sunset",
+    "value": "#F7C46C",
+    "image": "1130-sunset"
+   },
+   {
+    "name": "Charity pink",
+    "value": "#D56793",
+    "image": "1130-charity-pink"
+   },
+   {
+    "name": "Fire",
+    "value": "#D2201C",
+    "image": "1130-fire"
+   },
+   {
+    "name": "Liberty",
+    "value": "#253668",
+    "image": "1130-liberty"
+   },
+   {
+    "name": "Ink blue",
+    "value": "#2D2A33",
+    "image": "1130-ink-blue"
+   },
+   {
+    "name": "Petrol blue",
+    "value": "#404A53",
+    "image": "1130-petrol-blue"
+   },
+   {
+    "name": "Pigeon blue",
+    "value": "#73859B",
+    "image": "1130-pigeon-blue"
+   },
+   {
+    "name": "Forest green",
+    "value": "#355138",
+    "image": "1130-forest-green"
+   },
+   {
+    "name": "Shadow",
+    "value": "#626367",
+    "image": "1130-shadow"
+   },
+   {
+    "name": "Bone",
+    "value": "#D1CDCA",
+    "image": "1130-bone"
+   },
+   {
+    "name": "Ecru",
+    "value": "#E4E0D4",
+    "image": "1130-ecru"
+   },
+   {
+    "name": "Khaki",
+    "value": "#AD8F69",
+    "image": "1130-khaki"
+   },
+   {
+    "name": "Walnut",
+    "value": "#6B5A4A",
+    "image": "1130-walnut"
+   },
+   {
+    "name": "Hazy pink",
+    "value": "#BD9386",
+    "image": "1130-hazy-pink"
+   },
+   {
+    "name": "Midnight blue",
+    "value": "#35374C",
+    "image": "1130-midnight-blue"
+   },
+   {
+    "name": "Atlantic",
+    "value": "#10535B",
+    "image": "1130-atlantic"
+   },
+   {
+    "name": "Cypress",
+    "value": "#51594A",
+    "image": "1130-cypress"
+   },
+   {
+    "name": "Coal",
+    "value": "#323031",
+    "image": "1130-coal"
+   },
+   {
+    "name": "Black",
+    "value": "#000000",
+    "image": "1130-black"
+   }
+  ]
+ }
+}

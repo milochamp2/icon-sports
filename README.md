@@ -143,7 +143,7 @@ Vercel confirmed All Deployments authentication is available on every plan in it
 
 - 512 equipment products across sport, fitness, games and accessories.
 - 69 club shops in sport sections: 28 football, 24 cricket, 4 basketball, 6 netball, and 7 across rugby, hockey, baseball, tennis, running and fitness.
-- In-house printing (`#printing`): pick a garment and colour, attach a logo, see a preview and ask for a price.
+- In-house printing (`#printing`): pick a garment and colour, see your logo on a photo of it, check sizes and ask for a price. The blank garments are AS Colour’s own product photos; `npm run import:garments` refreshes their colours, and the styles are listed in `scripts/import-garments.mjs`.
 - 11 school shops, plus a schools page that leads into the equipment range and school accounts.
 - Photo and Quick order layouts for equipment, with a running order total.
 - Search, sorting, filters, product options, selected-garment personalisation, sizing help and cart editing.

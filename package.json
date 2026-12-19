@@ -15,6 +15,7 @@
     "sync": "node scripts/sync-products.mjs",
     "import:equipment": "node scripts/import-equipment.mjs && npm run import:photos",
     "import:clubs": "node scripts/import-clubs.mjs && npm run import:photos",
+    "import:garments": "node scripts/import-garments.mjs",
     "import:photos": "node scripts/import-photos.mjs"
   },
   "dependencies": {

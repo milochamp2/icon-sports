@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { BadgeCheck, CalendarClock, Check, CircleAlert, ExternalLink, LoaderCircle, Mail, MapPin, Phone, Shirt, Upload, X } from 'lucide-react';
-import { colours, garments, GarmentPreview, positions } from '../components/GarmentPreview';
-import type { Garment, Position } from '../components/GarmentPreview';
+import { GarmentPreview, positions } from '../components/GarmentPreview';
+import type { Position } from '../components/GarmentPreview';
 import { contacts } from '../data/catalog';
+import { garmentPhoto, garments, matchColour } from '../data/garments';
+import type { Garment } from '../data/garments';
 import { asset, getProduct } from '../lib/catalog';
 import '../styles/printing.css';
 
@@ -11,7 +13,7 @@ const MAX_LOGO_MB = 4;
 const LOGO_TYPES = '.png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,.eps';
 const phoneLink = `tel:${contacts.phone.replace(/\D/g, '')}`;
 
-/** A live product to picture each garment. If one leaves the shop, its garment shows the drawing instead. */
+/** A live product to picture each garment. If one leaves the shop, its garment shows a blank one instead. */
 const garmentProducts: Record<Garment, string> = {
   tee: 'east-ringwood-fc-66179', singlet: 'hyperfit-55414', longsleeve: 'emerald-fnc-52565',
   hoodie: 'knoxfield-cc-56877', crew: 'warranwood-cc-64085', cap: 'langwarrin-running-club-65181',
@@ -31,7 +33,7 @@ type Status = 'editing' | 'sending' | 'sent' | 'email-instead' | 'failed';
 
 export function PrintingPage() {
   const [garment, setGarment] = useState<Garment>('tee');
-  const [colour, setColour] = useState<(typeof colours)[number]>(colours[0]);
+  const [colour, setColour] = useState(() => matchColour(garments[0]!, 'Black'));
   const [position, setPosition] = useState<Position>('Centre front');
   const [logo, setLogo] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
@@ -59,14 +61,15 @@ export function PrintingPage() {
   };
   const removeLogo = () => { setLogo(null); setLogoError(''); };
   const goToForm = () => document.getElementById('print-form')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  const pick = (choice: Garment) => { setGarment(choice); goToForm(); };
+  const chooseGarment = (choice: Garment) => { setGarment(choice); setColour(matchColour(garments.find(style => style.id === choice)!, colour.name)); };
+  const pick = (choice: Garment) => { chooseGarment(choice); goToForm(); };
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (status === 'sending' || !event.currentTarget.reportValidity()) return;
     const body = new FormData(event.currentTarget);
     if (logo) body.set('logo', logo);
-    const details = { garment: item.name, colour: colour.name, position: garment === 'cap' ? 'Front of cap' : position };
+    const details = { garment: `${item.name} (AS Colour ${item.style} ${item.code})`, colour: colour.name, position: garment === 'cap' ? 'Front of cap' : position };
     for (const [name, value] of Object.entries(details)) body.set(name, value);
     const text = (name: string) => String(body.get(name) ?? '').trim();
     setMailto(`mailto:${contacts.teamwear.email}?subject=${encodeURIComponent(`Printing enquiry from ${text('team') || text('name')}`)}&body=${encodeURIComponent([
@@ -105,9 +108,8 @@ export function PrintingPage() {
 
     <section className="section print-garments" aria-labelledby="print-garments-title"><div className="container">
       <div className="section-heading"><div><span className="eyebrow">WHAT CAN WE PRINT ON?</span><h2 className="section-title" id="print-garments-title">Pick your garment.</h2></div><div className="heading-aside"><p>We print on AS Colour. Choose a type here, or find a style you like on their site and tell us its name.</p><a className="text-link" href="https://www.ascolour.com.au/" target="_blank" rel="noopener noreferrer">Browse AS Colour styles<ExternalLink size={16} aria-hidden="true" /></a></div></div>
-      <ul className="print-garment-grid">{garments.map(choice => ({ ...choice, photo: getProduct(garmentProducts[choice.id])?.image })).map(choice => <li key={choice.id}><button type="button" onClick={() => pick(choice.id)}>
-        {choice.photo ? <span className="print-garment-art is-photo"><img src={asset(choice.photo)} alt="" loading="lazy" /></span>
-          : <span className="print-garment-art"><GarmentPreview garment={choice.id} colour={choice.shown} label="" plain /></span>}
+      <ul className="print-garment-grid">{garments.map(choice => <li key={choice.id}><button type="button" onClick={() => pick(choice.id)}>
+        <span className="print-garment-art"><img src={asset(getProduct(garmentProducts[choice.id])?.image ?? garmentPhoto(matchColour(choice, 'Black')))} alt="" loading="lazy" /></span>
         <strong>{choice.plural}</strong><small>{choice.note}</small><span className="print-garment-go">Add your logo</span>
       </button></li>)}</ul>
     </div></section>
@@ -119,8 +121,16 @@ export function PrintingPage() {
 
     <section className="section print-enquiry" id="print-form" aria-labelledby="print-form-title"><div className="container print-designer">
       <div className="print-stage">
-        <GarmentPreview garment={garment} colour={colour.value} position={position} logo={preview || undefined} label={`${colour.name} ${item.name.toLowerCase()}${preview ? ' with your logo' : ''}`} />
-        <p>{logo && !preview ? `${logo.name} is attached. This file type can’t be shown here, but we can still use it.` : 'A guide only. Colours and print size vary by garment.'}</p>
+        <GarmentPreview garment={garment} colour={colour} position={position} logo={preview || undefined} label={`${colour.name} AS Colour ${item.style}${position === 'Full back' && garment !== 'cap' ? ', back view' : ''}${preview ? ', with your logo' : ''}`} />
+        <strong>AS Colour {item.style} {item.code}, {colour.name.toLowerCase()}</strong>
+        <p>{logo && !preview ? `${logo.name} is attached. This file type can’t be shown here, but we can still use it.` : 'A guide only. We’ll confirm the print size with you.'}</p>
+        <details className="print-sizes"><summary>Size guide</summary>
+          <div tabIndex={0} role="region" aria-label={`${item.name} sizes`}><table>
+            <thead><tr><th scope="col">cm</th>{item.chart.sizes.map(size => <th scope="col" key={size}>{size}</th>)}</tr></thead>
+            <tbody>{item.chart.rows.map(([label, ...values]) => <tr key={label}><th scope="row">{label}</th>{values.map((value, index) => <td key={index}>{value}</td>)}</tr>)}</tbody>
+          </table></div>
+          <p>Measured lying flat. Can vary by {item.chart.tolerance} cm. <a href={item.url} target="_blank" rel="noopener noreferrer">See it on AS Colour</a></p>
+        </details>
       </div>
 
       <div>
@@ -134,8 +144,8 @@ export function PrintingPage() {
         <form className="print-form" ref={form} onSubmit={send} hidden={done}>
           <div><span className="eyebrow">SEND US YOUR LOGO</span><h2 id="print-form-title">See it. Send it.</h2></div>
 
-          <fieldset><legend>Garment</legend><div className="print-choices">{garments.map(choice => <button type="button" key={choice.id} aria-pressed={garment === choice.id} onClick={() => setGarment(choice.id)}>{choice.name}</button>)}</div></fieldset>
-          <fieldset><legend>Colour: {colour.name}</legend><div className="print-swatches">{colours.map(choice => <button type="button" key={choice.name} aria-pressed={colour.name === choice.name} aria-label={choice.name} title={choice.name} style={{ background: choice.value }} onClick={() => setColour(choice)} />)}</div></fieldset>
+          <fieldset><legend>Garment</legend><div className="print-choices">{garments.map(choice => <button type="button" key={choice.id} aria-pressed={garment === choice.id} onClick={() => chooseGarment(choice.id)}>{choice.name}</button>)}</div></fieldset>
+          <fieldset><legend>Colour: {colour.name}</legend><div className="print-swatches">{item.colours.map(choice => <button type="button" key={choice.name} aria-pressed={colour.name === choice.name} aria-label={choice.name} title={choice.name} style={{ background: choice.value }} onClick={() => setColour(choice)} />)}</div></fieldset>
           {garment !== 'cap' && <fieldset><legend>Where should it go?</legend><div className="print-choices">{positions.map(choice => <button type="button" key={choice} aria-pressed={position === choice} onClick={() => setPosition(choice)}>{choice}</button>)}</div></fieldset>}
 
           <div className="print-upload">
@@ -151,7 +161,7 @@ export function PrintingPage() {
             <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength={30} /></label>
             <label>How many?<input name="qty" type="number" min={1} max={100000} step={1} inputMode="numeric" /></label>
             <label>Needed by<input name="date" type="date" /></label>
-            <label className="is-wide">AS Colour style, if you have one in mind<input name="style" maxLength={150} placeholder="Style name or number" /></label>
+            <label className="is-wide">Prefer a different AS Colour style?<input name="style" maxLength={150} placeholder="Style name or number" /></label>
             <label className="is-wide">Anything else?<textarea name="message" rows={3} maxLength={3000} placeholder="Sizes, names and numbers, a second print position…" /></label>
             <input className="print-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
           </div>
