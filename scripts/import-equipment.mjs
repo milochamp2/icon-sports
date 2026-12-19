@@ -5,7 +5,7 @@
 // Reads each sport's listing pages, then each product page for its sizes, colours and
 // prices. Prices are stored including 10% GST (the store publishes them ex GST).
 // Products without a price are kept and shown as "Request price".
-// Nothing is written if a page fails, so a bad run cannot empty the shop.
+// A product whose page fails stays as it was, and the run ends with an error.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { STORE, get, keepChoices, parseDetail, parseListing, pool, refuseBigDrop, slug, tidyName, withGst } from './store.mjs';
 
@@ -36,9 +36,20 @@ await pool(Object.entries(SPORT_PAGES), async ([page, sport]) => {
 });
 console.log(`${found.size} unique products. Reading options and prices…`);
 
+const previous = JSON.parse(readFileSync(OUT, 'utf8'));
+const known = new Map(previous.map(product => [product.id, product]));
 const products = [];
 await pool(found.values(), async item => {
-  const detail = parseDetail(await get(item.url));
+  let page;
+  try { page = await get(item.url); }
+  catch (error) {
+    const kept = known.get(`equipment-${item.id}`);
+    if (kept) products.push(kept);
+    process.exitCode = 1;
+    console.log(`PROBLEM equipment: ${kept ? 'kept the existing' : 'could not add'} "${tidyName(item.name)}" (${error.message})`);
+    return;
+  }
+  const detail = parseDetail(page);
   const prices = detail.variants.map(variant => variant.price).filter(price => price > 0);
   const base = prices.length ? Math.min(...prices) : withGst(item.price);
   const varies = new Set(detail.variants.map(variant => variant.price)).size > 1;
@@ -56,8 +67,6 @@ await pool(found.values(), async item => {
 
 // Pages load in any order, so sort first: the same store must always give the same file.
 products.sort((a, b) => a.name.localeCompare(b.name, 'en') || a.id.localeCompare(b.id, 'en', { numeric: true }));
-const previous = JSON.parse(readFileSync(OUT, 'utf8'));
-const known = new Map(previous.map(product => [product.id, product]));
 for (const product of products) keepChoices(product, known.get(product.id));
 // The store lists some products twice, once per sport. Merge only exact matches;
 // the same name at a different price is kept so nobody is charged the wrong amount.

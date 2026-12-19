@@ -15,10 +15,25 @@ export const clean = html => decode(decode(html.replace(/<(script|style)[\s\S]*?
 export const withGst = exGst => Math.round(exGst * 110) / 100;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// The store limits how fast it can be read, and answers 429 past that. Stay at one page a second,
+// and when it does say 429, every reader waits for as long as it asks (a minute if it does not say).
+const GAP = 1000;
+let nextTurn = 0;
+async function takeTurn() {
+  for (let wait; (wait = nextTurn - Date.now()) > 0;) await sleep(wait);
+  nextTurn = Date.now() + GAP;
+}
+
 export async function get(url, as = 'text') {
   for (let attempt = 1; ; attempt++) {
+    await takeTurn();
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(45000) });
+      if (response.status === 429) {
+        const seconds = Number(response.headers.get('retry-after')) || 60;
+        console.log(`  The store asked us to slow down; waiting ${seconds}s.`);
+        nextTurn = Math.max(nextTurn, Date.now() + Math.min(seconds, 600) * 1000);
+      }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return as === 'bytes' ? Buffer.from(await response.arrayBuffer()) : await response.text();
     } catch (error) {
