@@ -1,0 +1,54 @@
+# Copies products from the ICON store and publishes them.
+# To run it now: Actions → Update products → Run workflow.
+name: Update products
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      allow_drop:
+        description: Allow a large drop in products (only after a real clear-out)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-products
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Read the ICON store
+        id: sync
+        # Parts that worked are still published; the last step reports the rest.
+        continue-on-error: true
+        run: npm run sync
+        env:
+          ALLOW_DROP: ${{ inputs.allow_drop && '1' || '0' }}
+      - name: Check and build
+        run: npm test && npm run build
+      - name: Publish changes
+        run: |
+          git add src/data public/assets api
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update products from the ICON store"
+          git pull --rebase
+          git push
+      - name: Report problems
+        if: steps.sync.outcome == 'failure'
+        run: |
+          echo "Some pages could not be read. See the summary. Their products were left as they were."
+          exit 1

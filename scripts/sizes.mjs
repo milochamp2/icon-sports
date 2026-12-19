@@ -26,8 +26,8 @@ export function tidySizes(detail) {
   const misfiled = detail.options.filter(option => option.name !== 'Size' && option.values.every(isSize));
   const hasSize = detail.options.some(option => option.name === 'Size');
   const renamed = new Set(misfiled.map(option => option.name));
-  // The bag sets the quantity, so a "Quantity" dropdown is dropped.
-  const options = detail.options.filter(option => option.name !== 'Quantity' && !(hasSize && misfiled.includes(option))).map(option => {
+  // The bag sets the quantity, so a "Quantity" dropdown is dropped unless it really holds the sizes.
+  const options = detail.options.filter(option => misfiled.includes(option) ? !hasSize : option.name !== 'Quantity').map(option => {
     if (option.name !== 'Size' && !misfiled.includes(option)) return option;
     const values = [...new Set(option.values.filter(value => !SIZE_PLACEHOLDER.test(value)).map(sizeName))].sort((a, b) => sizeRank(a) - sizeRank(b));
     return { name: 'Size', values };
@@ -35,7 +35,7 @@ export function tidySizes(detail) {
   // Prices and stock per size, named the same way as the options above.
   const variants = detail.variants.filter(variant => !Object.values(variant.options).some(value => SIZE_PLACEHOLDER.test(value))).map(({ options: chosen, ...rest }) => ({
     ...rest,
-    options: Object.fromEntries(Object.entries(chosen).filter(([name]) => name !== 'Quantity' && !(hasSize && renamed.has(name)))
+    options: Object.fromEntries(Object.entries(chosen).filter(([name]) => renamed.has(name) ? !hasSize : name !== 'Quantity')
       .map(([name, value]) => name === 'Size' || renamed.has(name) ? ['Size', sizeName(value)] : [name, value])),
   }));
   return { options, variants };

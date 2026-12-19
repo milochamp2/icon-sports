@@ -6,9 +6,10 @@
 //
 // Also saves each crest to public/assets. Prices are kept exactly as the club page
 // shows them, because that is what members pay there today (the store adds no tax on top).
-// Nothing is written if a page fails.
-import { writeFileSync } from 'node:fs';
-import { STORE, clean, get, parseDetail, parseListing, pool, tidyName } from './store.mjs';
+// A club whose page fails keeps the products it had, and the run ends with an error. A club the
+// store has taken down also keeps them, with a note: remove it from the list below to close its shop.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { STORE, clean, get, keepChoices, keepOrder, parseDetail, parseListing, pool, refuseBigDrop, tidyName } from './store.mjs';
 import { tidySizes } from './sizes.mjs';
 
 const ASSETS = new URL('../public/assets/', import.meta.url);
@@ -154,8 +155,10 @@ console.log(`\n${groupName}`);
 const indexPages = (await Promise.all([index].flat().map(page => get(`${STORE}/${page}`)))).join('');
 const crests = new Map([...indexPages.matchAll(/<a[^>]+href="\/([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S]){0,900}?<img[^>]+src="([^"]+)"/g)].map(match => [match[1], match[2]]));
 
+const outFile = new URL(`../src/data/${out}`, import.meta.url);
+const previous = existsSync(outFile) ? JSON.parse(readFileSync(outFile, 'utf8')) : [];
 const clubs = [];
-await pool(Object.entries(CLUBS), async ([id, [pages, prefix]]) => {
+async function readClub(id, pages, prefix) {
   const products = new Map();
   let sizeGuide = '';
   for (const page of pages) for (const item of parseListing(await get(`${STORE}/${page}`))) {
@@ -181,21 +184,36 @@ await pool(Object.entries(CLUBS), async ([id, [pages, prefix]]) => {
       description: detail.description, source: item.url,
     });
   }
+  if (!products.size) throw new Error('no products on its page');
+  const old = previous.find(club => club.id === id);
   let logo = KEEP_CREST[id];
+  if (!logo && old && !crests.has(pages[0])) logo = old.logo.replace('assets/', '');
   if (!logo) {
     const crestUrl = crests.get(pages[0]);
     if (!crestUrl) throw new Error(`No crest found for ${id}`);
     logo = `club-${id}.${crestUrl.split('.').pop()}`;
     writeFileSync(new URL(logo, ASSETS), await get(crestUrl, 'bytes'));
   }
-  clubs.push({ id, logo: `assets/${logo}`, sizeGuide, source: `${STORE}/${pages[0]}`, products: [...products.values()] });
+  clubs.push({ id, logo: `assets/${logo}`, sizeGuide, source: `${STORE}/${pages[0]}`, products: keepOrder([...products.values()], old?.products ?? []).map(product => keepChoices(product, old?.products.find(({ id }) => id === product.id))) });
   console.log(`${id}: ${products.size} products`);
+}
+await pool(Object.entries(CLUBS), async ([id, [pages, prefix]]) => {
+  try { await readClub(id, pages, prefix); }
+  catch (error) {
+    const kept = previous.find(club => club.id === id);
+    if (!kept) throw error;
+    clubs.push(kept);
+    const takenDown = /HTTP 404|no products|redirect count/.test(error.message);
+    if (!takenDown) process.exitCode = 1;
+    console.log(`${takenDown ? 'CLOSED' : 'PROBLEM'} ${id}: kept its ${kept.products.length} existing products (${error.message})`);
+  }
 });
 
 const total = clubs.reduce((sum, club) => sum + club.products.length, 0);
 if (total < minimum) throw new Error(`Only ${total} products found; keeping the existing file.`);
+refuseBigDrop(previous.reduce((sum, club) => sum + club.products.length, 0), total);
 const order = Object.keys(CLUBS);
 clubs.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-writeFileSync(new URL(`../src/data/${out}`, import.meta.url), `[\n${clubs.map(club => JSON.stringify(club)).join(',\n')}\n]\n`);
+writeFileSync(outFile, `[\n${clubs.map(club => JSON.stringify(club)).join(',\n')}\n]\n`);
 console.log(`Saved ${total} products for ${clubs.length} clubs.`);
 }

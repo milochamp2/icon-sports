@@ -54,9 +54,18 @@ Put replacement images in `public/assets/` and reference them as `assets/filenam
 
 ## Update products
 
-Products are copied from the public pages of the current ICON store:
+Add and edit products in the Symphony admin. Every 6 hours GitHub reads ICON's public store, tests and builds the site, and publishes any change (`.github/workflows/sync-products.yml`). No Symphony login or key is used.
+
+- **Publish now:** on GitHub, open **Actions → Update products → Run workflow**.
+- **See what changed:** open a run for its list of new products, removed products, price changes and problems. GitHub emails you if a run fails.
+- **A product must be live in Symphony and in a section or club page this site already reads.** A new club or school needs the one-off setup below.
+- If a club's page is broken or taken down, its products stay as they were and the run lists it. To close that shop, remove it from `scripts/import-clubs.mjs` and `src/data/shops.ts`. If a group loses over a fifth of its products, nothing in that group changes; tick **Allow a large drop** if that was intended.
+- East Ringwood Cricket Club and Altona Roosters are kept by hand in `src/data/catalog.ts` and are not updated. Their stock is still live.
+
+To do the same on your computer:
 
 ```bash
+npm run sync                      # everything, with a list of changes
 npm run import:equipment
 npm run import:clubs              # every club and school
 npm run import:clubs -- schools   # or one group: football, cricket, basketball, netball, more, schools
@@ -64,9 +73,9 @@ npm run import:clubs -- schools   # or one group: football, cricket, basketball,
 
 To add a club or school, add its store page to `scripts/import-clubs.mjs` and its name and colours to `src/data/shops.ts`, then run the import. The club shops menu, home page and sport pages (`#clubs/basketball`) are built from each club's sport in `src/data/club-sports.ts`; a sport appears once it has a club.
 
-Each rewrites its file in `src/data/` with every product, size, colour and price, then saves new photos to `public/assets/products/`. Run `npm run build` and commit the result to publish it. If a page fails to load, the existing file is left alone. Do not edit the JSON by hand.
+Each rewrites its file in `src/data/` with every product, size, colour and price, then saves new photos to `public/assets/products/`. Run `npm run build` and commit the result to publish it. Do not edit the JSON by hand.
 
-Products and prices are a copy, so run the import again after they change on the store. Stock is live (below). Equipment has 10% GST added to the store's price; football, cricket and school prices are exactly what the store shows.
+Products and prices are a copy; stock is live (below). Equipment has 10% GST added to the store's price; football, cricket and school prices are exactly what the store shows.
 
 ## Live stock
 

@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseStock } from '../scripts/store.mjs';
+import { keepOrder, parseStock } from '../scripts/store.mjs';
+import { tidySizes } from '../scripts/sizes.mjs';
 import { isSoldOut, shortLines, stockLeft } from '../src/lib/stock';
 import type { Stock } from '../src/lib/stock';
 import { GET } from './stock';
+
+// Fixed sample products, so a price change in the store does not break these tests.
+vi.mock('../src/data/equipment.json', async () => ({ default: (await import('../tests/equipment-sample.json')).default }));
 
 const sizes = `<select class="form-control variant-select" data-attribute="size" id="variant-select-size">
   <option data-value="small">Small</option><option data-value="large">Large</option></select>
@@ -67,5 +71,16 @@ describe('GET /api/stock', () => {
     const response = await ask('equipment-2471');
     expect(await response.json()).toEqual({ state: 'unknown' });
     expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+});
+
+describe('product update', () => {
+  it('keeps sizes the store filed under Quantity, and drops a real quantity list', () => {
+    expect(tidySizes({ options: [{ name: 'Quantity', values: ['Kids 8', 'Mens M'] }], variants: [{ options: { Quantity: 'Mens M' }, price: 40 }] }))
+      .toEqual({ options: [{ name: 'Size', values: ['Kids 8', 'Men’s M'] }], variants: [{ options: { Size: 'Men’s M' }, price: 40 }] });
+    expect(tidySizes({ options: [{ name: 'Quantity', values: ['1', '2'] }], variants: [] }).options).toEqual([]);
+  });
+  it('keeps products in the same order, with new ones last', () => {
+    expect(keepOrder([{ id: 'c' }, { id: 'new' }, { id: 'a' }], [{ id: 'a' }, { id: 'b' }, { id: 'c' }]).map(({ id }) => id)).toEqual(['a', 'c', 'new']);
   });
 });

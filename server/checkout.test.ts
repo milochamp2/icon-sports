@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Fixed sample products, so a price change in the store does not break these tests.
+vi.mock('../src/data/equipment.json', async () => ({ default: (await import('../tests/equipment-sample.json')).default }));
+
 const stripe = vi.hoisted(() => ({
   checkout: { sessions: { create: vi.fn(), retrieve: vi.fn() } },
   customers: { create: vi.fn() },

@@ -4,12 +4,18 @@ import { BadgeCheck, CalendarClock, Check, CircleAlert, ExternalLink, LoaderCirc
 import { colours, garments, GarmentPreview, positions } from '../components/GarmentPreview';
 import type { Garment, Position } from '../components/GarmentPreview';
 import { contacts } from '../data/catalog';
-import { asset } from '../lib/catalog';
+import { asset, getProduct } from '../lib/catalog';
 import '../styles/printing.css';
 
 const MAX_LOGO_MB = 4;
 const LOGO_TYPES = '.png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,.eps';
 const phoneLink = `tel:${contacts.phone.replace(/\D/g, '')}`;
+
+/** A live product to picture each garment. If one leaves the shop, its garment shows the drawing instead. */
+const garmentProducts: Record<Garment, string> = {
+  tee: 'east-ringwood-fc-66179', singlet: 'hyperfit-55414', longsleeve: 'emerald-fnc-52565',
+  hoodie: 'knoxfield-cc-56877', crew: 'warranwood-cc-64085', cap: 'langwarrin-running-club-65181',
+};
 
 const work = [
   { image: 'print-club-tees.jpg', title: 'Club tees', alt: 'Beaconsfield and East Ringwood football club T-shirts side by side', wide: true },
@@ -99,8 +105,9 @@ export function PrintingPage() {
 
     <section className="section print-garments" aria-labelledby="print-garments-title"><div className="container">
       <div className="section-heading"><div><span className="eyebrow">WHAT CAN WE PRINT ON?</span><h2 className="section-title" id="print-garments-title">Pick your garment.</h2></div><div className="heading-aside"><p>We print on AS Colour. Choose a type here, or find a style you like on their site and tell us its name.</p><a className="text-link" href="https://www.ascolour.com.au/" target="_blank" rel="noopener noreferrer">Browse AS Colour styles<ExternalLink size={16} aria-hidden="true" /></a></div></div>
-      <ul className="print-garment-grid">{garments.map(choice => <li key={choice.id}><button type="button" onClick={() => pick(choice.id)}>
-        <span className="print-garment-art"><GarmentPreview garment={choice.id} colour={choice.shown} label="" plain /></span>
+      <ul className="print-garment-grid">{garments.map(choice => ({ ...choice, photo: getProduct(garmentProducts[choice.id])?.image })).map(choice => <li key={choice.id}><button type="button" onClick={() => pick(choice.id)}>
+        {choice.photo ? <span className="print-garment-art is-photo"><img src={asset(choice.photo)} alt="" loading="lazy" /></span>
+          : <span className="print-garment-art"><GarmentPreview garment={choice.id} colour={choice.shown} label="" plain /></span>}
         <strong>{choice.plural}</strong><small>{choice.note}</small><span className="print-garment-go">Add your logo</span>
       </button></li>)}</ul>
     </div></section>

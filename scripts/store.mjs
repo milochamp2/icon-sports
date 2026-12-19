@@ -22,10 +22,30 @@ export async function get(url, as = 'text') {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return as === 'bytes' ? Buffer.from(await response.arrayBuffer()) : await response.text();
     } catch (error) {
-      if (attempt === 4) throw new Error(`${url}: ${error.message}`);
+      if (attempt === 4) throw new Error(`${url}: ${error.cause?.message ?? error.message}`);
       await sleep(attempt * 2000);
     }
   }
+}
+
+/** Puts items back in the order they had before, with new ones last. The store shuffles its lists on every visit. */
+export function keepOrder(items, before) {
+  const place = new Map(before.map((item, index) => [item.id, index]));
+  return items.sort((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity) || a.id.localeCompare(b.id, 'en', { numeric: true }));
+}
+
+/** Colours come shuffled too: an unnumbered list with the same choices as before keeps its order. */
+export function keepChoices(product, before) {
+  for (const option of product.options) {
+    const old = before?.options.find(other => other.name === option.name)?.values;
+    if (option.name !== 'Size' && old?.length === option.values.length && old.every(value => option.values.includes(value))) option.values = old;
+  }
+  return product;
+}
+
+/** Stops an import that has lost over a fifth of its products: far more often a broken page than a real clear-out. */
+export function refuseBigDrop(before, after) {
+  if (after < before * 0.8 && process.env.ALLOW_DROP !== '1') throw new Error(`Only ${after} products found, down from ${before}; keeping the existing file. Set ALLOW_DROP=1 if this is right.`);
 }
 
 export async function pool(items, worker) {

@@ -6,8 +6,8 @@
 // prices. Prices are stored including 10% GST (the store publishes them ex GST).
 // Products without a price are kept and shown as "Request price".
 // Nothing is written if a page fails, so a bad run cannot empty the shop.
-import { writeFileSync } from 'node:fs';
-import { STORE, get, parseDetail, parseListing, pool, slug, tidyName, withGst } from './store.mjs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { STORE, get, keepChoices, parseDetail, parseListing, pool, refuseBigDrop, slug, tidyName, withGst } from './store.mjs';
 
 const OUT = new URL('../src/data/equipment.json', import.meta.url);
 
@@ -54,7 +54,11 @@ await pool(found.values(), async item => {
   if (products.length % 50 === 0) console.log(`  ${products.length}/${found.size}`);
 });
 
-if (products.length < 100) throw new Error(`Only ${products.length} products found; keeping the existing file.`);
+// Pages load in any order, so sort first: the same store must always give the same file.
+products.sort((a, b) => a.name.localeCompare(b.name, 'en') || a.id.localeCompare(b.id, 'en', { numeric: true }));
+const previous = JSON.parse(readFileSync(OUT, 'utf8'));
+const known = new Map(previous.map(product => [product.id, product]));
+for (const product of products) keepChoices(product, known.get(product.id));
 // The store lists some products twice, once per sport. Merge only exact matches;
 // the same name at a different price is kept so nobody is charged the wrong amount.
 const merged = new Map();
@@ -67,6 +71,6 @@ for (const product of products) {
   first.description ||= product.description;
 }
 products.splice(0, products.length, ...merged.values());
-products.sort((a, b) => a.name.localeCompare(b.name));
+refuseBigDrop(previous.length, products.length);
 writeFileSync(OUT, `[\n${products.map(product => JSON.stringify(product)).join(',\n')}\n]\n`);
 console.log(`Saved ${products.length} products.`);
