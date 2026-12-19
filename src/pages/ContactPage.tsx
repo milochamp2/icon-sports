@@ -58,7 +58,9 @@ export function ContactPage() {
                 <p>{description}</p>
                 <div className="info-contact-links">
                   <a href={`mailto:${contact.email}`}><Mail size={19} aria-hidden="true" /><span>{contact.email}</span></a>
+                  {contact.otherEmail && <a href={`mailto:${contact.otherEmail}`}><Mail size={19} aria-hidden="true" /><span>{contact.otherEmail}</span></a>}
                   <a href={telephone(contact.phone)}><Phone size={19} aria-hidden="true" /><span>{contact.phone}<small>Mobile</small></span></a>
+                  <a href={telephone(contacts.phone)}><Phone size={19} aria-hidden="true" /><span>{contacts.phone}<small>Store</small></span></a>
                 </div>
                 <a className={`btn ${index === 1 ? 'btn-primary' : 'btn-dark'}`} href={`#quote?type=${type}`}>{action}</a>
               </article>

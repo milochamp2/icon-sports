@@ -21,7 +21,7 @@ export default defineConfig({
     target: 'node22',
     minify: false,
     rollupOptions: {
-      input: { checkout: 'server/checkout.ts', account: 'server/account.ts', stock: 'server/stock.ts', print: 'server/print.ts' },
+      input: { checkout: 'server/checkout.ts', account: 'server/account.ts', stock: 'server/stock.ts', print: 'server/print.ts', quote: 'server/quote.ts' },
       // Files starting with "_" are not turned into functions.
       output: { entryFileNames: '[name].js', chunkFileNames: '_[name].js' },
     },

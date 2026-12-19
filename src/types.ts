@@ -72,6 +72,8 @@ export interface Contact {
   name: string;
   role: string;
   email: string;
+  /** A second address, shown on the Contact page only. Forms use the first. */
+  otherEmail?: string;
   phone: string;
 }
 

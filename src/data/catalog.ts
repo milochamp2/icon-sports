@@ -1788,6 +1788,7 @@ export const contacts: StoreContacts = {
     "name": "Michael Cardamone",
     "role": "Teamwear & club stores",
     "email": "michael@ssasports.com.au",
+    "otherEmail": "michael@icon-sports.com.au",
     "phone": "0404 875 801"
   },
   "equipment": {
@@ -1798,9 +1799,9 @@ export const contacts: StoreContacts = {
   },
   "team": [
     { "name": "Rhiannon Green", "title": "Key State Account Manager", "phone": "0423 562 667", "email": "rhiannon@ssasports.com.au" },
-    { "name": "Craig Slocombe", "phone": "0426 508 409", "email": "craigslocombe@icon-sports.com.au" },
-    { "name": "Bobby Wilson", "phone": "0402 610 608", "email": "bwilson@icon-sports.com.au" },
-    { "name": "Renee Cardamone", "phone": "0412 054 886" }
+    { "name": "Craig Slocombe", "title": "Key Account Manager", "phone": "0426 508 409", "email": "craigslocombe@icon-sports.com.au" },
+    { "name": "Bobby Wilson", "title": "Key Account Manager", "phone": "0402 610 608", "email": "bwilson@icon-sports.com.au" },
+    { "name": "Renee Cardamone", "title": "Key Account Manager", "phone": "0412 054 886" }
   ],
   "address": "10 Redland Drive, Mitcham VIC 3132",
   "phone": "03 9873 3511",

@@ -111,15 +111,15 @@ Orders are labelled "ICON website order" in Stripe, because the Symphony shop us
 
 Prices are worked out on the server from the catalogue, so they cannot be changed in the browser. In Stripe, turn on email notifications for successful payments and check for draft invoices daily.
 
-## Printing enquiries
+## Quote and printing enquiries
 
-The printing page posts to `/api/print`, which emails the enquiry and logo through [Resend](https://resend.com/). Until it is set up, the page opens a ready-written email and asks the customer to attach the logo themselves. Add these in Vercel → Settings → Environment Variables, then redeploy:
+Quote requests from clubs and businesses go to Michael, and from schools to Andy (`src/lib/quote.ts`). Printing enquiries go to Michael with the logo attached. Both are emailed through [Resend](https://resend.com/). Until it is set up, the pages offer a ready-written email for the customer to send, attaching any logo themselves. Add these in Vercel → Settings → Environment Variables, then redeploy:
 
 | Variable | Value |
 | --- | --- |
 | `RESEND_API_KEY` | From Resend → API Keys. |
-| `PRINT_TO` | Optional. Who gets enquiries; defaults to Michael. |
-| `PRINT_FROM` | Optional. A sender on a domain verified in Resend. Without one, Resend only delivers to the address that owns the Resend account. |
+| `PRINT_TO` | Optional. Who gets printing enquiries; defaults to Michael. |
+| `PRINT_FROM` | A sender on a domain verified in Resend, such as `ICON Sports <website@ssasports.com.au>`. Needed for quotes to reach Andy. Without one, Resend only delivers to the address that owns the Resend account. |
 
 ## Deploy to Vercel
 

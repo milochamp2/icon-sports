@@ -11,9 +11,9 @@
 /* The rest of the team on the Contact page */
 .info-team-title{margin:56px 0 20px;font-size:34px;line-height:1.1;text-transform:uppercase}
 .info-team{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
-.info-team li{padding:24px 22px;border:1px solid #e3eaee;background:#fff}
+.info-team li{padding:22px 16px;border:1px solid #e3eaee;background:#fff}
 .info-team h3{margin:0 0 10px;font-family:var(--font-display);font-size:25px;line-height:1.1;text-transform:uppercase}
-.info-team a{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.info-team a{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .info-team a:hover{color:#028ab9}
 .info-team svg{flex:none;color:#0089bb}
 
@@ -21,3 +21,40 @@
 .info-contact-card h2{margin-bottom:8px}
 .info-contact-title{margin-bottom:16px;font-size:16px;font-weight:700;line-height:1.4}
 .info-team p{margin:-4px 0 8px;font-size:15px;line-height:1.4;color:var(--muted)}
+
+/* Get a quote */
+.quote-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:56px;align-items:start}
+.quote-form{position:relative;display:grid;gap:30px}
+.quote-form[hidden]{display:none}
+.quote-form fieldset{min-width:0;margin:0;padding:0;border:0}
+.quote-form legend{margin-bottom:12px;padding:0;font-size:18px;font-weight:700}
+.quote-form legend small{margin-left:6px;font-size:13px;font-weight:400;color:var(--muted)}
+.quote-audiences{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.quote-audiences button{min-height:84px;padding:16px;border:2px solid #cdd9e0;border-radius:4px;background:#fff;text-align:left}
+.quote-audiences strong{display:block;font-size:17px;line-height:1.3}
+.quote-audiences small{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.quote-audiences button:hover{border-color:#058aba}
+.quote-audiences button[aria-pressed=true]{border-color:#058aba;background:#e5f6fa}
+.quote-needs{display:flex;flex-wrap:wrap;gap:10px}
+.quote-needs button{min-height:46px;padding:0 17px;border:1px solid #cdd9e0;border-radius:3px;background:#fff;font-size:15px}
+.quote-needs button:hover{border-color:var(--ink)}
+.quote-needs button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.quote-form .info-field textarea{min-height:120px}
+.quote-form .info-field-error{font-size:14px}
+.quote-trap{position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.quote-check{display:flex;align-items:center;gap:9px;margin:0;font-size:15px;color:#a52535}
+.quote-fallback{margin-top:28px!important;font-size:15px!important}
+.quote-page .info-email-body{margin-top:12px;background:#f3f6f8}
+.quote-call{padding:28px 26px;background:var(--navy);color:#fff}
+.quote-call h2{margin:0;font-size:34px;line-height:1.1;text-transform:uppercase}
+.quote-call>div{margin-top:20px;padding-top:18px;border-top:1px solid #ffffff21}
+.quote-call span{display:block;font-size:13px;color:#a8bbc9}
+.quote-call strong{display:block;margin:3px 0 4px;font-size:17px}
+.quote-call a{display:flex;align-items:center;gap:9px;min-height:38px;font-size:15px;overflow-wrap:anywhere}
+.quote-call a:hover{color:var(--brand)}
+.quote-call svg{flex:none;color:var(--brand)}
+@media(max-width:980px){.quote-layout{grid-template-columns:1fr;gap:40px}}
+@media(max-width:560px){.quote-audiences{grid-template-columns:1fr}.quote-audiences button{min-height:68px;padding:12px 16px}}
+.quote-page .info-quote-section{padding-top:56px}
+.quote-page .info-quote-preview:focus-visible{outline:0}
+.quote-page .info-quote-preview .info-actions{margin-top:24px}
