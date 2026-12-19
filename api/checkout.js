@@ -148,7 +148,10 @@ function shippingDetails(order) {
 		}
 	};
 }
+/** Symphony's shop uses the same Stripe account, so our orders say where they came from. */
+var ORDER_LABEL = "ICON website order";
 var orderNotes = (order) => ({
+	source: "ICON website",
 	customer_name: fullName(order),
 	customer_phone: order.customer.phone || "not given",
 	receive: order.address ? "Home delivery" : "Collection"
@@ -184,6 +187,7 @@ async function payByCard(client, order, origin, idempotencyKey) {
 			}
 		}] : []],
 		payment_intent_data: {
+			description: `${ORDER_LABEL}: ${fullName(order)}`,
 			metadata,
 			receipt_email: order.customer.email,
 			...order.address ? { shipping: shippingDetails(order) } : {}
@@ -233,7 +237,7 @@ async function chargeToAccount(client, order, body, idempotencyKey) {
 			name: "PO number",
 			value: account.poNumber
 		}] : []],
-		description: `Ordered by ${fullName(order)} (${order.customer.email}). ${order.address ? "Home delivery" : "Collection"}. Prices include GST.`,
+		description: `${ORDER_LABEL}. Ordered by ${fullName(order)} (${order.customer.email}). ${order.address ? "Home delivery" : "Collection"}. Prices include GST.`,
 		...shipping ? { shipping_details: shipping } : {},
 		metadata
 	}, key("invoice"));

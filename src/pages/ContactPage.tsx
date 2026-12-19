@@ -10,6 +10,7 @@ export function ContactPage() {
     {
       contact: contacts.teamwear,
       label: 'Teamwear & club stores',
+      title: 'Owner & CEO',
       description: 'Your contact for custom uniforms, club collections and bringing your whole team’s kit together.',
       Icon: Shirt,
       type: 'teamwear',
@@ -18,6 +19,7 @@ export function ContactPage() {
     {
       contact: contacts.equipment,
       label: 'Head of equipment',
+      title: 'Store Manager & Key Account Manager',
       description: 'From footballs and coaches boards to your next season’s equipment list. Andy will help you get started.',
       Icon: Boxes,
       type: 'equipment',
@@ -47,11 +49,12 @@ export function ContactPage() {
 
       <section className="section info-contact-section" aria-label="Contact the ICON team">
         <div className="container info-contact-grid">
-          {people.map(({ contact, label, description, Icon, type, action }, index) => (
+          {people.map(({ contact, label, title, description, Icon, type, action }, index) => (
             <Reveal key={type} delay={index * 80}>
               <article className={`info-contact-card ${index === 1 ? 'info-contact-card-dark' : ''}`}>
                 <div className="info-card-top"><span className="eyebrow">{label}</span><Icon size={31} strokeWidth={1.5} aria-hidden="true" /></div>
                 <h2>{contact.name}</h2>
+                <span className="info-contact-title">{title}</span>
                 <p>{description}</p>
                 <div className="info-contact-links">
                   <a href={`mailto:${contact.email}`}><Mail size={19} aria-hidden="true" /><span>{contact.email}</span></a>
@@ -66,6 +69,7 @@ export function ContactPage() {
           <h2 className="info-team-title">More of the team</h2>
           <ul className="info-team">{contacts.team.map(person => <li key={person.name}>
             <h3>{person.name}</h3>
+            {person.title && <p>{person.title}</p>}
             <a href={telephone(person.phone)}><Phone size={17} aria-hidden="true" />{person.phone}</a>
             {person.email && <a href={`mailto:${person.email}`}><Mail size={17} aria-hidden="true" /><span>{person.email}</span></a>}
           </li>)}</ul>

@@ -68,6 +68,7 @@ describe('paying by card', () => {
     const [session, options] = stripe.checkout.sessions.create.mock.calls[0];
     expect(session.line_items).toHaveLength(1);
     expect(session.line_items[0]).toMatchObject({ quantity: 3, price_data: { currency: 'aud', unit_amount: 1320, product_data: { description: 'Size: 9 inch' } } });
+    expect(session.payment_intent_data).toMatchObject({ description: 'ICON website order: Alex Lee', metadata: { source: 'ICON website' } });
     expect(session.success_url).toBe('https://shop.example/?session_id={CHECKOUT_SESSION_ID}#checkout');
     expect(options).toEqual({ idempotencyKey: 'request-0000000001' });
   });
@@ -106,6 +107,7 @@ describe('charging a school account', () => {
     expect(await send(onAccount)).toEqual({ status: 200, body: { reference: '12345678', totalCents: 3960 } });
     expect(stripe.invoices.create.mock.calls[0][0]).toMatchObject({
       auto_advance: false, collection_method: 'send_invoice', currency: 'aud',
+      description: expect.stringMatching(/^ICON website order\. /), metadata: { source: 'ICON website' },
       custom_fields: [{ name: 'Account', value: '10021' }, { name: 'PO number', value: 'PO-7' }],
     });
     expect(stripe.invoices.addLines.mock.calls[0][1].lines.map((line: { amount: number }) => line.amount)).toEqual([3960]);

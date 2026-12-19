@@ -1797,7 +1797,7 @@ export const contacts: StoreContacts = {
     "phone": "0431 750 783"
   },
   "team": [
-    { "name": "Rhiannon Green", "phone": "0423 562 667", "email": "rhiannon@ssasports.com.au" },
+    { "name": "Rhiannon Green", "title": "Key State Account Manager", "phone": "0423 562 667", "email": "rhiannon@ssasports.com.au" },
     { "name": "Craig Slocombe", "phone": "0426 508 409", "email": "craigslocombe@icon-sports.com.au" },
     { "name": "Bobby Wilson", "phone": "0402 610 608", "email": "bwilson@icon-sports.com.au" },
     { "name": "Renee Cardamone", "phone": "0412 054 886" }

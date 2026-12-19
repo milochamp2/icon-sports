@@ -79,7 +79,7 @@ export interface StoreContacts {
   teamwear: Contact;
   equipment: Contact;
   /** Everyone else on the Contact page. */
-  team: { name: string; phone: string; email?: string }[];
+  team: { name: string; title?: string; phone: string; email?: string }[];
   address: string;
   phone: string;
   email: string;

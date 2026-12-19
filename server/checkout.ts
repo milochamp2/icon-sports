@@ -69,7 +69,11 @@ function shippingDetails(order: Order) {
   };
 }
 
+/** Symphony's shop uses the same Stripe account, so our orders say where they came from. */
+const ORDER_LABEL = 'ICON website order';
+
 const orderNotes = (order: Order) => ({
+  source: 'ICON website',
   customer_name: fullName(order),
   customer_phone: order.customer.phone || 'not given',
   receive: order.address ? 'Home delivery' : 'Collection',
@@ -90,7 +94,7 @@ async function payByCard(client: Stripe, order: Order, origin: string, idempoten
         },
       };
     }), ...(order.shippingCents ? [{ quantity: 1, price_data: { currency: 'aud', unit_amount: order.shippingCents, product_data: { name: 'Home delivery' } } }] : [])],
-    payment_intent_data: { metadata, receipt_email: order.customer.email, ...(order.address ? { shipping: shippingDetails(order) } : {}) },
+    payment_intent_data: { description: `${ORDER_LABEL}: ${fullName(order)}`, metadata, receipt_email: order.customer.email, ...(order.address ? { shipping: shippingDetails(order) } : {}) },
     metadata,
     success_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}#checkout`,
     cancel_url: `${origin}/#checkout`,
@@ -117,7 +121,7 @@ async function chargeToAccount(client: Stripe | null, order: Order, body: Record
   const invoice = await client.invoices.create({
     customer: customer.id, currency: 'aud', collection_method: 'send_invoice', days_until_due: INVOICE_DUE_DAYS, auto_advance: false,
     custom_fields: [{ name: 'Account', value: account.accountNumber }, ...(account.poNumber ? [{ name: 'PO number', value: account.poNumber }] : [])],
-    description: `Ordered by ${fullName(order)} (${order.customer.email}). ${order.address ? 'Home delivery' : 'Collection'}. Prices include GST.`,
+    description: `${ORDER_LABEL}. Ordered by ${fullName(order)} (${order.customer.email}). ${order.address ? 'Home delivery' : 'Collection'}. Prices include GST.`,
     ...(shipping ? { shipping_details: shipping } : {}),
     metadata,
   }, key('invoice'));

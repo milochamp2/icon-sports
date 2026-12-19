@@ -104,6 +104,8 @@ In the Vercel project, open **Settings → Environment Variables** and add:
 
 Redeploy after changing either. **Never put these in the code or in GitHub; the repository is public.**
 
+Orders are labelled "ICON website order" in Stripe, because the Symphony shop uses the same Stripe account. Give this site its own key, and never roll or delete the one Symphony uses.
+
 - **Card:** the customer pays on Stripe's page and returns to a confirmation once Stripe says it is paid. Orders appear in Stripe under Payments, with sizes and names for printing on each line. Choose card types, Apple Pay and Google Pay in Stripe's payment method settings.
 - **School account:** an unknown number shows "Invalid account number" and offers card payment. A known number saves a **draft** invoice in Stripe, due in 30 days, with the PO number on it. ICON checks it and presses send; nothing goes to the school until then. Change the terms with `INVOICE_DUE_DAYS` in `server/checkout.ts`.
 
