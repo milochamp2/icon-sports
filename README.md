@@ -77,6 +77,21 @@ Each rewrites its file in `src/data/` with every product, size, colour and price
 
 Products and prices are a copy; stock is live (below). Equipment has 10% GST added to the store's price; football, cricket and school prices are exactly what the store shows.
 
+## ICON's equipment price list
+
+ICON is sorting its full equipment catalogue into sports, about 500 products at a time, with an RRP for each. Products with a sport and group, such as `AFL/footballs`, are finished. To add a new batch:
+
+```bash
+npm run import:prices -- "path/to/price list.xlsx"
+```
+
+This writes `src/data/price-list.json` with each finished product's code, name, unit and RRP. Then run the tests and build, and commit. Do not commit the spreadsheet itself: it has panel rates, which are for logged-in schools only.
+
+- **A sport where every product is finished shows only the price list, at RRP.** The store's other products in that sport come out. General gear the spreadsheet files elsewhere, such as pumps under General PE, stays.
+- **Sports not yet finished keep the store's products and prices** until their batch arrives.
+- **Photos:** a product borrows the store's photo and description when the codes match (`SSAFUN033` on the price list is `BUFFUN033` or `FUN033` on the store). Otherwise it shows *Photo coming*. To add a photo, give the product in Symphony the same code; the next product update picks it up.
+- **Equipment delivery:** $20 in metropolitan Melbourne and $40 regional, free over $500 (`EQUIPMENT_DELIVERY` in `src/lib/order.ts`). Club kit keeps its own rate.
+
 ## Live stock
 
 The site reads each product's stock from its page on the ICON store (`/api/stock`), and remembers the answer for about 5 minutes. No key is needed.

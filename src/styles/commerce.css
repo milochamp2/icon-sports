@@ -243,6 +243,7 @@
 .commerce-checkout-step { min-width: 0; margin: 0 0 35px; padding: 0 0 32px; border: 0; border-bottom: 1px solid #e2e8eb; }
 .commerce-checkout-step legend { width: 100%; padding: 0; margin: 0; font-family: "Barlow Condensed", sans-serif; color: #0a1822; font-size: 32px; font-weight: 650; line-height: 1.2; }
 .commerce-step-description { margin: 8px 0 23px; color: #7b8993; font-size: 14px; line-height: 1.6; }
+.commerce-step-note { margin: 14px 0 0; color: #4f5d66; font-size: 14px; line-height: 1.6; }
 .commerce-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .commerce-field-full { grid-column: 1 / -1; }
 .commerce-delivery-options { display: flex; flex-direction: column; gap: 12px; }
@@ -408,3 +409,10 @@
   .commerce-product-card:hover .commerce-product-image img { transform: none; }
   .commerce-toast { animation: none; }
 }
+
+/* Products without a photo yet */
+.product-no-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 100%; min-height: 40px; background: #eef2f4; color: #5f6e77; font-size: 13px; }
+.commerce-detail-visual .product-no-photo { aspect-ratio: 1; }
+.search-product-list .product-no-photo { width: 57px; height: 65px; }
+.commerce-order-image .product-no-photo, .commerce-cart-image .product-no-photo { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: 3px; }
+.commerce-cart-image { position: relative; }

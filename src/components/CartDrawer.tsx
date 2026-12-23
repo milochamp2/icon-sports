@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import type { CartItem } from '../types';
-import { asset, categoryName, getClub, getProduct, money, productPrice } from '../lib/catalog';
+import { categoryName, getClub, getProduct, money, productPrice } from '../lib/catalog';
 import { shortLines } from '../lib/stock';
 import { useStocks } from '../lib/useStock';
 import { useCart } from '../context/CartContext';
 import { Modal } from './Modal';
+import { ProductPhoto } from './ProductPhoto';
 import '../styles/commerce.css';
 
 export interface CartDrawerProps {
@@ -36,7 +37,7 @@ function CartLine({ item, left, onClose }: { item: CartItem; left?: number; onCl
 
   return (
     <article className="commerce-cart-line">
-      <a className="commerce-cart-image" href={'#product/' + product.id} onClick={onClose}><img src={asset(product.image)} alt={product.name} /></a>
+      <a className="commerce-cart-image" href={'#product/' + product.id} onClick={onClose}><ProductPhoto image={product.image} alt={product.name} label={false} /></a>
       <div className="commerce-cart-line-info">
         <span className="commerce-product-category">{club?.shortName ?? categoryName(product.category)}</span>
         <a className="commerce-cart-name" href={'#product/' + product.id} onClick={onClose}>{product.name}</a>

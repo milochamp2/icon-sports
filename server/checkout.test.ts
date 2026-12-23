@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Fixed sample products, so a price change in the store does not break these tests.
 vi.mock('../src/data/equipment.json', async () => ({ default: (await import('../tests/equipment-sample.json')).default }));
+vi.mock('../src/data/price-list.json', () => ({ default: { finishedSports: [], products: [], laterCodes: [] } }));
 
 const stripe = vi.hoisted(() => ({
   checkout: { sessions: { create: vi.fn(), retrieve: vi.fn() } },
@@ -73,11 +74,14 @@ describe('paying by card', () => {
     expect(options).toEqual({ idempotencyKey: 'request-0000000001' });
   });
 
-  it('adds home delivery', async () => {
+  it('adds delivery at the metro or regional rate', async () => {
     await send(delivered);
     const [session] = stripe.checkout.sessions.create.mock.calls[0];
-    expect(session.line_items[1].price_data).toMatchObject({ unit_amount: 2000, product_data: { name: 'Home delivery' } });
+    expect(session.line_items[1].price_data).toMatchObject({ unit_amount: 2000, product_data: { name: 'Delivery (Melbourne metro)' } });
     expect(session.payment_intent_data.shipping.address.postal_code).toBe('3132');
+    await send({ ...delivered, region: 'regional' });
+    const [regional] = stripe.checkout.sessions.create.mock.calls[1];
+    expect(regional.line_items[1].price_data).toMatchObject({ unit_amount: 4000, product_data: { name: 'Delivery (regional)' } });
   });
 
   it.each([

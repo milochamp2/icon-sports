@@ -7,7 +7,7 @@
 // Prices always come from the catalogue here. Anything the browser says about price is ignored.
 import Stripe from 'stripe';
 import { money } from '../src/lib/catalog';
-import { describeLine, orderShipping, priceOrder } from '../src/lib/order';
+import { describeLine, hasEquipment, orderShipping, priceOrder } from '../src/lib/order';
 import type { AccountRequest, OrderRequest, PricedLine } from '../src/lib/order';
 import { shortLines } from '../src/lib/stock';
 import { DEMO_ACCOUNT, demoAccountWorks, isSchoolAccount } from './accounts';
@@ -30,6 +30,9 @@ const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 interface Order extends Omit<OrderRequest, 'items'> { lines: PricedLine[]; shippingCents: number; totalCents: number }
 
+/** 'Delivery (regional)' for equipment, 'Home delivery' for club kit. */
+const deliveryName = (order: Order) => order.region ? `Delivery (${order.region === 'regional' ? 'regional' : 'Melbourne metro'})` : 'Home delivery';
+
 function readOrder(body: Record<string, any>): Order | null {
   const lines = priceOrder(body.items);
   if (!lines || (body.delivery !== 'pickup' && body.delivery !== 'delivery')) return null;
@@ -43,9 +46,10 @@ function readOrder(body: Record<string, any>): Order | null {
     state: text(body.address?.state, 3), postcode: text(body.address?.postcode, 4),
   } : undefined;
   if (address && (!address.street || !address.suburb || !address.state || !/^\d{4}$/.test(address.postcode))) return null;
-  const shippingCents = address ? orderShipping(lines.map(line => ({ productId: line.product.id }))) * 100 : 0;
+  const region = body.region === 'regional' ? 'regional' : 'metro';
+  const shippingCents = address ? orderShipping(lines.map(line => ({ productId: line.product.id, quantity: line.quantity, options: line.options, personalisation: line.personalisation })), region) * 100 : 0;
   const totalCents = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, shippingCents);
-  return { lines, delivery: body.delivery, customer, address, shippingCents, totalCents };
+  return { lines, delivery: body.delivery, ...(address && hasEquipment(lines.map(line => ({ productId: line.product.id }))) ? { region } : {}), customer, address, shippingCents, totalCents };
 }
 
 /** Items the store has too few of, such as { name: 'Club hoodie', options: 'Size: Small', left: 0 }. */
@@ -76,7 +80,7 @@ const orderNotes = (order: Order) => ({
   source: 'ICON website',
   customer_name: fullName(order),
   customer_phone: order.customer.phone || 'not given',
-  receive: order.address ? 'Home delivery' : 'Collection',
+  receive: order.address ? deliveryName(order) : 'Collection',
 });
 
 async function payByCard(client: Stripe, order: Order, origin: string, idempotencyKey?: string): Promise<Response> {
@@ -93,7 +97,7 @@ async function payByCard(client: Stripe, order: Order, origin: string, idempoten
           product_data: { name: line.product.name, ...(description ? { description } : {}), metadata: { product_id: line.product.id, club: line.product.club ?? 'equipment' } },
         },
       };
-    }), ...(order.shippingCents ? [{ quantity: 1, price_data: { currency: 'aud', unit_amount: order.shippingCents, product_data: { name: 'Home delivery' } } }] : [])],
+    }), ...(order.shippingCents ? [{ quantity: 1, price_data: { currency: 'aud', unit_amount: order.shippingCents, product_data: { name: deliveryName(order) } } }] : [])],
     payment_intent_data: { description: `${ORDER_LABEL}: ${fullName(order)}`, metadata, receipt_email: order.customer.email, ...(order.address ? { shipping: shippingDetails(order) } : {}) },
     metadata,
     success_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}#checkout`,
@@ -121,7 +125,7 @@ async function chargeToAccount(client: Stripe | null, order: Order, body: Record
   const invoice = await client.invoices.create({
     customer: customer.id, currency: 'aud', collection_method: 'send_invoice', days_until_due: INVOICE_DUE_DAYS, auto_advance: false,
     custom_fields: [{ name: 'Account', value: account.accountNumber }, ...(account.poNumber ? [{ name: 'PO number', value: account.poNumber }] : [])],
-    description: `${ORDER_LABEL}. Ordered by ${fullName(order)} (${order.customer.email}). ${order.address ? 'Home delivery' : 'Collection'}. Prices include GST.`,
+    description: `${ORDER_LABEL}. Ordered by ${fullName(order)} (${order.customer.email}). ${order.address ? deliveryName(order) : 'Collection'}. Prices include GST.`,
     ...(shipping ? { shipping_details: shipping } : {}),
     metadata,
   }, key('invoice'));
@@ -131,7 +135,7 @@ async function chargeToAccount(client: Stripe | null, order: Order, body: Record
         amount: line.unitCents * line.quantity,
         description: [`${line.quantity} × ${line.product.name}`, describeLine(line), `${money(line.unitCents / 100)} each`].filter(Boolean).join(' · '),
       })),
-      ...(order.shippingCents ? [{ amount: order.shippingCents, description: 'Home delivery' }] : []),
+      ...(order.shippingCents ? [{ amount: order.shippingCents, description: deliveryName(order) }] : []),
     ],
   }, key('lines'));
   return json({ reference: invoice.id!.slice(-8).toUpperCase(), totalCents: order.totalCents });

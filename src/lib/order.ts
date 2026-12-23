@@ -7,11 +7,14 @@ export const MAX_QUANTITY = 99;
 export const MAX_LINES = 99;
 
 export type Delivery = 'pickup' | 'delivery';
+/** Where equipment is delivered, for ICON's delivery rates. */
+export type Region = 'metro' | 'regional';
 export type Billing = 'Purchase order' | 'Invoice';
 
 export interface OrderRequest {
   items: Pick<CartItem, 'productId' | 'quantity' | 'options' | 'personalisation'>[];
   delivery: Delivery;
+  region?: Region;
   customer: { firstName: string; lastName: string; email: string; phone: string };
   address?: { street: string; suburb: string; state: string; postcode: string };
 }
@@ -62,9 +65,20 @@ export function priceOrder(items: unknown): PricedLine[] | null {
 
 const isAltona = (item: { productId: string }) => getProduct(item.productId)?.club === 'altona-roosters';
 
-/** Home delivery price in dollars. */
-export function orderShipping(items: { productId: string }[]): number {
+/** ICON's equipment delivery: a fixed rate up to $500, then free. */
+export const EQUIPMENT_DELIVERY = { metro: 20, regional: 40, freeOver: 500 };
+
+type ShippingLine = Pick<CartItem, 'productId'> & Partial<Pick<CartItem, 'quantity' | 'options' | 'personalisation'>>;
+
+export const hasEquipment = (items: { productId: string }[]) => items.some(item => { const product = getProduct(item.productId); return product && !product.club; });
+
+/** Delivery price in dollars. Orders with equipment use ICON's metro and regional rates; club kit has its own. */
+export function orderShipping(items: ShippingLine[], region: Region = 'metro'): number {
   if (!items.length) return 0;
+  if (hasEquipment(items)) {
+    const cents = items.reduce((sum, item) => { const product = getProduct(item.productId); return sum + (product ? Math.round(productPrice(product, item.options, item.personalisation) * 100) * (item.quantity ?? 1) : 0); }, 0);
+    return cents > EQUIPMENT_DELIVERY.freeOver * 100 ? 0 : EQUIPMENT_DELIVERY[region];
+  }
   return items.every(isAltona) ? 15 : 20;
 }
 

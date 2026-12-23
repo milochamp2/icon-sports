@@ -60,7 +60,7 @@ await pool(found.values(), async item => {
     sports: Object.values(SPORT_PAGES).filter(sport => item.sports.has(sport)),
     image: item.image.includes('no_image') ? '' : item.image, options: detail.options,
     ...(varies ? { variantPrices: detail.variants } : {}),
-    description: detail.description, source: item.url,
+    description: detail.description, source: item.url, ...(detail.sku ? { sku: detail.sku } : {}),
   });
   if (products.length % 50 === 0) console.log(`  ${products.length}/${found.size}`);
 });

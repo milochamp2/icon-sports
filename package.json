@@ -16,7 +16,8 @@
     "import:equipment": "node scripts/import-equipment.mjs && npm run import:photos",
     "import:clubs": "node scripts/import-clubs.mjs && npm run import:photos",
     "import:garments": "node scripts/import-garments.mjs",
-    "import:photos": "node scripts/import-photos.mjs"
+    "import:photos": "node scripts/import-photos.mjs",
+    "import:prices": "node scripts/import-price-list.mjs"
   },
   "dependencies": {
     "lucide-react": "1.89.0",

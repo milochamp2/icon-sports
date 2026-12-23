@@ -39,9 +39,23 @@ function priceOrder(items) {
 	return lines;
 }
 var isAltona = (item) => getProduct(item.productId)?.club === "altona-roosters";
-/** Home delivery price in dollars. */
-function orderShipping(items) {
+/** ICON's equipment delivery: a fixed rate up to $500, then free. */
+var EQUIPMENT_DELIVERY = {
+	metro: 20,
+	regional: 40,
+	freeOver: 500
+};
+var hasEquipment = (items) => items.some((item) => {
+	const product = getProduct(item.productId);
+	return product && !product.club;
+});
+/** Delivery price in dollars. Orders with equipment use ICON's metro and regional rates; club kit has its own. */
+function orderShipping(items, region = "metro") {
 	if (!items.length) return 0;
+	if (hasEquipment(items)) return items.reduce((sum, item) => {
+		const product = getProduct(item.productId);
+		return sum + (product ? Math.round(productPrice(product, item.options, item.personalisation) * 100) * (item.quantity ?? 1) : 0);
+	}, 0) > EQUIPMENT_DELIVERY.freeOver * 100 ? 0 : EQUIPMENT_DELIVERY[region];
 	return items.every(isAltona) ? 15 : 20;
 }
 /** "Size: Men’s M, Name: SMITH" */
@@ -86,6 +100,8 @@ function stripe() {
 }
 var text = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 var isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+/** 'Delivery (regional)' for equipment, 'Home delivery' for club kit. */
+var deliveryName = (order) => order.region ? `Delivery (${order.region === "regional" ? "regional" : "Melbourne metro"})` : "Home delivery";
 function readOrder(body) {
 	const lines = priceOrder(body.items);
 	if (!lines || body.delivery !== "pickup" && body.delivery !== "delivery") return null;
@@ -103,11 +119,18 @@ function readOrder(body) {
 		postcode: text(body.address?.postcode, 4)
 	} : void 0;
 	if (address && (!address.street || !address.suburb || !address.state || !/^\d{4}$/.test(address.postcode))) return null;
-	const shippingCents = address ? orderShipping(lines.map((line) => ({ productId: line.product.id }))) * 100 : 0;
+	const region = body.region === "regional" ? "regional" : "metro";
+	const shippingCents = address ? orderShipping(lines.map((line) => ({
+		productId: line.product.id,
+		quantity: line.quantity,
+		options: line.options,
+		personalisation: line.personalisation
+	})), region) * 100 : 0;
 	const totalCents = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, shippingCents);
 	return {
 		lines,
 		delivery: body.delivery,
+		...address && hasEquipment(lines.map((line) => ({ productId: line.product.id }))) ? { region } : {},
 		customer,
 		address,
 		shippingCents,
@@ -154,7 +177,7 @@ var orderNotes = (order) => ({
 	source: "ICON website",
 	customer_name: fullName(order),
 	customer_phone: order.customer.phone || "not given",
-	receive: order.address ? "Home delivery" : "Collection"
+	receive: order.address ? deliveryName(order) : "Collection"
 });
 async function payByCard(client, order, origin, idempotencyKey) {
 	const metadata = orderNotes(order);
@@ -183,7 +206,7 @@ async function payByCard(client, order, origin, idempotencyKey) {
 			price_data: {
 				currency: "aud",
 				unit_amount: order.shippingCents,
-				product_data: { name: "Home delivery" }
+				product_data: { name: deliveryName(order) }
 			}
 		}] : []],
 		payment_intent_data: {
@@ -237,7 +260,7 @@ async function chargeToAccount(client, order, body, idempotencyKey) {
 			name: "PO number",
 			value: account.poNumber
 		}] : []],
-		description: `${ORDER_LABEL}. Ordered by ${fullName(order)} (${order.customer.email}). ${order.address ? "Home delivery" : "Collection"}. Prices include GST.`,
+		description: `${ORDER_LABEL}. Ordered by ${fullName(order)} (${order.customer.email}). ${order.address ? deliveryName(order) : "Collection"}. Prices include GST.`,
 		...shipping ? { shipping_details: shipping } : {},
 		metadata
 	}, key("invoice"));
@@ -250,7 +273,7 @@ async function chargeToAccount(client, order, body, idempotencyKey) {
 		].filter(Boolean).join(" · ")
 	})), ...order.shippingCents ? [{
 		amount: order.shippingCents,
-		description: "Home delivery"
+		description: deliveryName(order)
 	}] : []] }, key("lines"));
 	return json({
 		reference: invoice.id.slice(-8).toUpperCase(),

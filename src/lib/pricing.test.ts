@@ -4,6 +4,7 @@ import { getProduct, money, productPrice } from './catalog';
 
 // Fixed sample products, so a price change in the store does not break these tests.
 vi.mock('../../src/data/equipment.json', async () => ({ default: (await import('../../tests/equipment-sample.json')).default }));
+vi.mock('../../src/data/price-list.json', () => ({ default: { finishedSports: [], products: [], laterCodes: [] } }));
 
 function requiredProduct(id: string): Product {
   const product = getProduct(id);

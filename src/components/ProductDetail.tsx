@@ -7,6 +7,7 @@ import { isSoldOut, stockLeft } from '../lib/stock';
 import { useStock } from '../lib/useStock';
 import { useCart } from '../context/CartContext';
 import { Modal } from './Modal';
+import { ProductPhoto } from './ProductPhoto';
 import { StockStatus } from './StockStatus';
 import '../styles/commerce.css';
 
@@ -53,7 +54,7 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
         <div className="commerce-detail">
           <div className="commerce-detail-visual">
             {product.badge && <span className="commerce-detail-badge">{product.badge}</span>}
-            <img src={asset(product.image)} alt={product.name} />
+            <ProductPhoto image={product.image} alt={product.name} />
             {club && <p>Part of the ICON Sports collection</p>}
           </div>
           <div className="commerce-detail-copy">

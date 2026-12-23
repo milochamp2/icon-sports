@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Building2, Check, ChevronDown, CircleAlert, CreditCard, Info, LoaderCircle, LockKeyhole, MapPin, PackageCheck, ShoppingBag, Truck } from 'lucide-react';
-import { asset, getProduct, money, productPrice } from '../lib/catalog';
-import { describeLine, MAX_LINES, orderShipping, pickupLocation } from '../lib/order';
-import type { Billing, Delivery } from '../lib/order';
+import { getProduct, money, productPrice } from '../lib/catalog';
+import { describeLine, EQUIPMENT_DELIVERY, hasEquipment, MAX_LINES, orderShipping, pickupLocation } from '../lib/order';
+import type { Billing, Delivery, Region } from '../lib/order';
 import { checkAccount, confirmPayment, getPayments, sendOrder } from '../lib/payments';
 import type { Payments } from '../lib/payments';
 import { shortLines } from '../lib/stock';
 import { useStocks } from '../lib/useStock';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { ProductPhoto } from '../components/ProductPhoto';
 import '../styles/commerce.css';
 
 type Payment = 'card' | 'account';
@@ -33,9 +34,9 @@ interface Confirmation {
   rows?: [label: string, value: string][];
 }
 
-function OrderSummary({ delivery, onEdit }: { delivery: Delivery; onEdit: () => void }) {
+function OrderSummary({ delivery, region, onEdit }: { delivery: Delivery; region: Region; onEdit: () => void }) {
   const { items, subtotal, count } = useCart();
-  const shipping = delivery === 'delivery' ? orderShipping(items) : 0;
+  const shipping = delivery === 'delivery' ? orderShipping(items, region) : 0;
   const total = (Math.round(subtotal * 100) + Math.round(shipping * 100)) / 100;
   return (
     <aside className="commerce-order-summary" aria-label="Order summary">
@@ -48,7 +49,7 @@ function OrderSummary({ delivery, onEdit }: { delivery: Delivery; onEdit: () => 
           const linePrice = Math.round(productPrice(product, item.options, item.personalisation) * 100) * item.quantity / 100;
           return (
             <div className="commerce-order-item" key={item.key}>
-              <div className="commerce-order-image"><img src={asset(product.image)} alt={product.name} /><span>{item.quantity}</span></div>
+              <div className="commerce-order-image"><ProductPhoto image={product.image} alt={product.name} label={false} /><span>{item.quantity}</span></div>
               <div className="commerce-order-item-copy"><strong>{product.name}</strong>{options && <span>{options}</span>}{item.personalisation && <span>Name: {item.personalisation}</span>}</div>
               <strong className="commerce-order-line-price">{money(linePrice)}</strong>
             </div>
@@ -101,6 +102,7 @@ export function CheckoutPage() {
   const { customer } = useAuth();
   const [payments, setPayments] = useState<Payments | 'loading' | 'unavailable'>('loading');
   const [delivery, setDelivery] = useState<Delivery>('pickup');
+  const [region, setRegion] = useState<Region>('metro');
   const [payment, setPayment] = useState<Payment>('card');
   const [billing, setBilling] = useState<Billing>('Purchase order');
   const [accountNumber, setAccountNumber] = useState('');
@@ -114,7 +116,10 @@ export function CheckoutPage() {
   const lastRequest = useRef({ order: '', id: '' });
   const stocks = useStocks(items.map(item => item.productId), true);
   const soldOut = shortLines(items, stocks).map(({ line, left }) => ({ name: getProduct(line.productId)?.name ?? '', options: describeLine({ options: line.options, personalisation: '' }), left }));
-  const shipping = orderShipping(items);
+  const shipping = orderShipping(items, region);
+  const equipmentOrder = hasEquipment(items);
+  const freeDelivery = equipmentOrder && orderShipping(items) === 0;
+  const chooseDelivery = (next: Delivery, where: Region = region) => { setDelivery(next); setRegion(where); };
   const pickup = pickupLocation(items);
   const mode = typeof payments === 'object' ? payments.payments : payments;
   const demoAccount = typeof payments === 'object' ? payments.demoAccount : undefined;
@@ -191,7 +196,7 @@ export function CheckoutPage() {
     if (!onAccount && mode === 'off') { finish(demo); return; }
 
     const order = {
-      method: payment, delivery,
+      method: payment, delivery, ...(delivery === 'delivery' && equipmentOrder ? { region } : {}),
       items: items.map(({ productId, quantity, options, personalisation }) => ({ productId, quantity, options, personalisation })),
       customer: { firstName: text('firstName'), lastName: text('lastName'), email: text('email'), phone: text('phone') },
       ...(delivery === 'delivery' ? { address: { street: text('address'), suburb: text('suburb'), state: text('state'), postcode: text('postcode') } } : {}),
@@ -270,18 +275,24 @@ export function CheckoutPage() {
                 <p className="commerce-step-description">Pick it up locally or have it delivered.</p>
                 <div className="commerce-delivery-options">
                   <label className={'commerce-delivery-choice' + (delivery === 'pickup' ? ' is-selected' : '')}>
-                    <input type="radio" name="delivery" value="pickup" checked={delivery === 'pickup'} onChange={() => setDelivery('pickup')} />
+                    <input type="radio" name="delivery" value="pickup" checked={delivery === 'pickup'} onChange={() => chooseDelivery('pickup')} />
                     <MapPin size={22} strokeWidth={1.6} aria-hidden="true" />
                     <span><strong>Free collection</strong><small>{pickup}</small></span>
                     <span className="commerce-choice-amount">Free</span>
                   </label>
-                  <label className={'commerce-delivery-choice' + (delivery === 'delivery' ? ' is-selected' : '')}>
-                    <input type="radio" name="delivery" value="delivery" checked={delivery === 'delivery'} onChange={() => setDelivery('delivery')} />
+                  {equipmentOrder ? (['metro', 'regional'] as const).map(where => <label key={where} className={'commerce-delivery-choice' + (delivery === 'delivery' && region === where ? ' is-selected' : '')}>
+                    <input type="radio" name="delivery" value={where} checked={delivery === 'delivery' && region === where} onChange={() => chooseDelivery('delivery', where)} />
+                    <Truck size={22} strokeWidth={1.6} aria-hidden="true" />
+                    <span><strong>{where === 'metro' ? 'Delivery in Melbourne' : 'Regional delivery'}</strong><small>{where === 'metro' ? 'Metropolitan Melbourne schools, clubs and homes.' : 'Anywhere outside metropolitan Melbourne.'}</small></span>
+                    <span className="commerce-choice-amount">{freeDelivery ? 'Free' : money(EQUIPMENT_DELIVERY[where])}</span>
+                  </label>) : <label className={'commerce-delivery-choice' + (delivery === 'delivery' ? ' is-selected' : '')}>
+                    <input type="radio" name="delivery" value="delivery" checked={delivery === 'delivery'} onChange={() => chooseDelivery('delivery')} />
                     <Truck size={22} strokeWidth={1.6} aria-hidden="true" />
                     <span><strong>Deliver to me</strong><small>To your home, school or club.</small></span>
                     <span className="commerce-choice-amount">{money(shipping)}</span>
-                  </label>
+                  </label>}
                 </div>
+                {equipmentOrder && <p className="commerce-step-note">{freeDelivery ? 'Your order is over $500, so delivery is free.' : `Free delivery on orders over $${EQUIPMENT_DELIVERY.freeOver}.`} Large items such as goals may need a delivery quote; we’ll contact you if so.</p>}
                 {delivery === 'delivery' && (
                   <div className="commerce-form-grid commerce-shipping-fields">
                     <div className="commerce-field commerce-field-full"><label htmlFor="checkout-address">Street address *</label><input id="checkout-address" name="address" autoComplete="street-address" placeholder="Street address" maxLength={200} required /></div>
@@ -333,7 +344,7 @@ export function CheckoutPage() {
                 {payment === 'card' && <p className="commerce-checkout-privacy"><LockKeyhole size={13} aria-hidden="true" />{mode === 'off' ? 'Card payments open on a secure Stripe page once the store is connected.' : 'You’ll enter your card on Stripe’s secure payment page. We never see your card number.'}</p>}
               </fieldset>
             </form>
-            <OrderSummary delivery={delivery} onEdit={editBag} />
+            <OrderSummary delivery={delivery} region={region} onEdit={editBag} />
           </div>
         </div>
       </section>

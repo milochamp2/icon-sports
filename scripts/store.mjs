@@ -170,5 +170,7 @@ export function parseDetail(html, priceOf = withGst) {
   const start = html.indexOf('id="row-product-description-default"');
   const end = html.indexOf('container-fluid-product-', start);
   const description = start < 0 ? '' : clean(html.slice(html.indexOf('>', start) + 1, end < 0 ? start + 6000 : html.lastIndexOf('<', end)));
-  return { options: options.map(({ name, values }) => ({ name, values: values.map(value => value.label) })), variants, description: description.slice(0, 700) };
+  // The store's product code, such as BUFFUN033. ICON's price list has the same item as SSAFUN033.
+  const sku = clean(html.match(/SKU:<\/span>\s*<span[^>]*>([^<]*)</)?.[1] ?? '').trim();
+  return { options: options.map(({ name, values }) => ({ name, values: values.map(value => value.label) })), variants, description: description.slice(0, 700), sku };
 }
